@@ -18,6 +18,7 @@
 %   % made in this script, so no library is needed, and the answers are
 %   % worked out by hand
 % - Tests the optional inputs given by position, by name, and both ways
+% - Added BUG case 90001 for bug B001
 
 % TO-DO:
 %
@@ -369,8 +370,30 @@ fprintf(1,'Average time per call (ms): normal %.3f, checks off by environment va
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
 
-%% BUG
-% (none yet)
+%% BUG case: a line with fewer crossings than the line before it (B001)
+figNum = 90001;
+titleString = sprintf('BUG case: a line with fewer crossings than the line before it (B001)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Line 1 crosses four edges, line 2 only one, at [2 4]. Line 2 was given
+% three extra points, worked out from fractions left over from line 1
+[polytopes, edges] = fcn_INTERNAL_makeTwoPolytopeMap();
+lineStarts = [ 0 4; 0 4];
+lineEnds   = [20 4; 4 4];
+[D, di, numIntersections] = fcn_INTERNAL_findCrossings(lineStarts, lineEnds, edges);
+assert(isequal(numIntersections,[4; 1])); % the map is as described above
+crossings = fcn_PlannerTools_linePolytopeIntersections(...
+    lineStarts(:,1), lineStarts(:,2), lineEnds(:,1), lineEnds(:,2), edges.xjP, edges.yjP, ...
+    D, di, numIntersections, polytopes);
+assert(isequal(size(crossings(1).points),[4 2]));
+assert(isequal(size(crossings(2).points),[1 2]), 'line 2 has %.0f points, not 1', size(crossings(2).points,1));
+assert(max(abs(crossings(2).points - [2 4])) < 1e-10);
+assert(isequal(crossings(2).index,8));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% Fail conditions
 if 1==0

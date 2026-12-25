@@ -107,6 +107,8 @@ function crossings = fcn_PlannerTools_linePolytopeIntersections(xiP, yiP, xiQ, y
 %   % DebugTools and MapGen
 % - The plot works without EdgeEnds or StartFinish (it stopped with an
 %   % error), and shows the crossings of every line, not only the last
+% - Fixed bug B001: a line with fewer crossings than a line before it was
+%   % given extra, wrong points, worked out from the earlier line's fractions
 
 % TO-DO:
 %
@@ -233,16 +235,13 @@ for ith_line = 1:numLines % check each line for crossings
     if numIntersections(ith_line)~=0
         crossedEdges = find(D(ith_line,:)==1);
 
-        % How far along the line each crossing is
+        % How far along the line each crossing is, and the crossing points
         fractions = di(ith_line,crossedEdges);
-        notNaN = ~isnan(fractions);
-        usedFractions(notNaN) = fractions(notNaN);
-
-        % The crossing points
-        points = [(xiP(ith_line)+usedFractions.*(xiQ(ith_line)-xiP(ith_line)))', ...
-            (yiP(ith_line)+usedFractions.*(yiQ(ith_line)-yiP(ith_line)))'];
+        points = [(xiP(ith_line)+fractions.*(xiQ(ith_line)-xiP(ith_line)))', ...
+            (yiP(ith_line)+fractions.*(yiQ(ith_line)-yiP(ith_line)))'];
 
         % Where the line runs along the edge, use the edge's start point
+        notNaN = ~isnan(fractions);
         xEdgeStarts = xjP(crossedEdges);
         yEdgeStarts = yjP(crossedEdges);
         points(~notNaN,:) = [xEdgeStarts(~notNaN)' yEdgeStarts(~notNaN)'];

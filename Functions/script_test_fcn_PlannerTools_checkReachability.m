@@ -20,6 +20,8 @@
 %   % so no library and no data file is needed
 % - The fast mode cases now test this function (they tested a VGraph one)
 % - Tests the optional inputs given by position, by name, and both ways
+% - Added BUG cases 90002 and 90003 for bugs B002 and B003, and checks of
+%   % numSteps
 
 % TO-DO:
 %
@@ -97,8 +99,9 @@ assert(isscalar(flagsIsReachable));
 assert(isscalar(numSteps));
 assert(isequal(size(rgraphTotal),[6 6]));
 
-% Check variable values: the way is 1, 2, 3, 6
+% Check variable values: the way is 1, 2, 3, 6, which is three steps
 assert(isequal(flagsIsReachable,1));
+assert(isequal(numSteps,3));
 assert(isequal(rgraphTotal, logical([
     1 1 1 0 0 1;
     0 1 1 0 0 1;
@@ -362,8 +365,63 @@ fprintf(1,'Average time per call (ms): normal %.3f, checks off by environment va
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
 
-%% BUG
-% (none yet)
+%% BUG case: numSteps is the smallest number of steps (B002)
+figNum = 90002;
+titleString = sprintf('BUG case: numSteps is the smallest number of steps (B002)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Four points in a chain. numSteps was always 4, the number of points
+chain = [1 1 0 0; 1 1 1 0; 0 1 1 1; 0 0 1 1];
+[~, numSteps] = fcn_PlannerTools_checkReachability(chain, 1, 2);
+assert(isequal(numSteps,1), '1 to 2: %g steps', numSteps);
+[~, numSteps] = fcn_PlannerTools_checkReachability(chain, 1, 3);
+assert(isequal(numSteps,2), '1 to 3: %g steps', numSteps);
+[~, numSteps] = fcn_PlannerTools_checkReachability(chain, 1, 4);
+assert(isequal(numSteps,3), '1 to 4: %g steps', numSteps);
+
+% Several finishes: the steps to the nearest one
+[~, numSteps] = fcn_PlannerTools_checkReachability(chain, 1, [4; 3]);
+assert(isequal(numSteps,2), '1 to 3 or 4: %g steps', numSteps);
+
+% No way to the finish: no number of steps is enough
+[flagsIsReachable, numSteps] = fcn_PlannerTools_checkReachability([1 1 0; 1 1 0; 0 0 1], 1, 3);
+assert(isequal(flagsIsReachable,0));
+assert(isequal(numSteps,Inf), 'cut off: %g steps', numSteps);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% BUG case: a large graph, where the count of ways overflows (B003)
+figNum = 90003;
+titleString = sprintf('BUG case: a large graph, where the count of ways overflows (B003)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% 200 points that all see each other, then a chain of 300 points that leads
+% away from the last of them, one way only. The end of the chain can be
+% reached from point 1 in 301 steps. The function used to count the ways
+% from point to point; by then there were more than the largest number
+% MATLAB can hold, and it gave "not reachable"
+numCrowd = 200;
+numChain = 300;
+vgraph500 = blkdiag(ones(numCrowd), eye(numChain));
+for ith_point = numCrowd:(numCrowd+numChain-1)
+    vgraph500(ith_point,ith_point+1) = 1;
+end
+fprintf(1,'Checking a graph of 500 points (about 5 s)...\n');
+[flagsIsReachable, numSteps, rgraphTotal] = fcn_PlannerTools_checkReachability(vgraph500, 1, numCrowd+numChain);
+assert(isequal(flagsIsReachable,1));
+assert(isequal(numSteps,numChain+1), '%g steps', numSteps);
+
+% The crowd reaches everything; a chain point reaches itself and those after
+expectedTotal = [true(numCrowd,numCrowd+numChain); false(numChain,numCrowd) triu(true(numChain))];
+assert(isequal(rgraphTotal,expectedTotal));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% Fail conditions
 if 1==0

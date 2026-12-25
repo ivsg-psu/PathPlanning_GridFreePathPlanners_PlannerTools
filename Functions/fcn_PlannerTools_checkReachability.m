@@ -44,7 +44,8 @@ function [flagsIsReachable, numSteps, rgraphTotal] = fcn_PlannerTools_checkReach
 %      number of steps, else 0
 %
 %      numSteps: the smallest number of steps (path segments) from the
-%      start to a finish
+%      start to a finish: the nearest one, if several are given. Inf if no
+%      finish can be reached. At least 1, even when the start is a finish.
 %
 %      rgraphTotal: the reachability graph, an N x N logical matrix. True in
 %      row i, column j means that point j can be reached from point i in N
@@ -90,6 +91,10 @@ function [flagsIsReachable, numSteps, rgraphTotal] = fcn_PlannerTools_checkReach
 % - Input errors have their own IDs
 % - No progress window in fast mode, or for fewer than 100 points
 % - The plot's labels no longer name units (they were km and minutes)
+% - Fixed bug B002: numSteps was always the number of points in the graph,
+%   % not the smallest number of steps
+% - Fixed bug B003: in a large graph, points that can be reached were given
+%   % as not reachable, as the count of ways to them overflowed
 
 % TO-DO:
 %
@@ -195,7 +200,8 @@ end
 numPoints = size(vgraph,1);
 startToFinish = sub2ind([numPoints numPoints], startIndex*ones(size(finishIndex)), finishIndex);
 flagsIsReachable = 0; % assume not reachable until a way is found
-rgraphTotal = zeros(numPoints);
+numSteps = Inf;       % no number of steps is enough, until a way is found
+rgraphTotal = false(numPoints);
 
 % A large graph takes a while, so show how far along it is. In hidden runs
 % (matlab -batch) the progress window is kept hidden too
@@ -211,24 +217,27 @@ end
 
 % Only paths of up to N steps are needed: a path of N steps can already use
 % every point once
-for numSteps = 1:numPoints
-    if flagShowProgress && 0==mod(numSteps,ceil(numPoints/100))
-        waitbar(numSteps/numPoints, progressBar, sprintf('Checking step %d of %d...', numSteps, numPoints));
+rgraph = eye(numPoints); % after 0 steps, each point has reached only itself
+for ith_step = 1:numPoints
+    if flagShowProgress && 0==mod(ith_step,ceil(numPoints/100))
+        waitbar(ith_step/numPoints, progressBar, sprintf('Checking step %d of %d...', ith_step, numPoints));
     end
 
-    % vgraph^k counts the ways to go from point to point in exactly k steps
-    % (see Judith Gersting, Mathematical Structures for Computer Science)
-    rgraph = vgraph^numSteps;
-    rgraphTotal = rgraphTotal + rgraph;
-    if sum(rgraph(startToFinish)) > 0
+    % rgraph is 1 where there is a way of exactly this many steps. Each step
+    % multiplies by vgraph once more (see Judith Gersting, Mathematical
+    % Structures for Computer Science). The product counts the ways; it is
+    % cut back to 0 or 1 at every step, as in a large graph the count soon
+    % passes the largest number MATLAB can hold
+    rgraph = double((rgraph*vgraph)>0);
+    rgraphTotal = rgraphTotal | rgraph;
+    if 0==flagsIsReachable && any(rgraph(startToFinish)>0,'all')
         flagsIsReachable = 1;
+        numSteps = ith_step; % the first time is the fewest steps
     end
 end
 if flagShowProgress
     close(progressBar);
 end
-
-rgraphTotal = (rgraphTotal>0); % only whether there is a way, not how many
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
