@@ -1,6 +1,6 @@
-# Design: <the GUI or topic> (template for every Documentation_Templates_*.md file)
+# Design: <the GUI or topic> (template for every Documentation_PlannerTools_*.md file)
 
-*How every Templates design file is laid out (from the CarMesh3D template, 2026-11-25 12:16 and 12:42; Kit v0.9, KIT-D017). Copy this file to start a new one. Project-wide rules (for example a GUI rules file) live in their own file; a design file holds only what is particular to its subject.*
+*How every PlannerTools design file is laid out (from the CarMesh3D template, 2026-11-25 12:16 and 12:42; Kit v0.9, KIT-D017). Copy this file to start a new one. Project-wide rules (for example a GUI rules file) live in their own file; a design file holds only what is particular to its subject.*
 
 *Words: <optional: the project's own vocabulary rules, e.g. which terms name which layer of the design>.*
 

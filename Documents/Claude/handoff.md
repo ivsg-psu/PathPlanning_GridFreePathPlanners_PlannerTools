@@ -1,12 +1,10 @@
-# Handoff — 2026-12-24 21:16 ET
-Was doing: release Templates_2026_12_24b (template v1.10: W052, W054, W055), ready for Sean's merge (MRG006, D040). Sean's other items of 20:59 are done or waiting: see the cards.
-Files touched (uncommitted): none after this commit. Branch `claude/2026-12-24-records`.
-Running now: nothing.
-Next step: when Sean says it is merged and published, `git fetch origin`, check that the release is the latest and holds the tested content, then add Done and Check lines to five receipts: VDClass W060, AStar W015, Greedy W007, Dijkstra W008, Dijkstra W014. Close W052, W054, W055. Start a new branch from `origin/main`.
-Open questions: none.
-Waiting on the user: the merge and release (MRG006), T006 (title and color bar on screen), T007 (the OneDrive warning).
-Waiting on other repos: the kit, W053 (Taken as its W114) and W057 (a hook that refuses commits on `main`); DebugTools, W056 (a count of failed tests in the release check).
-Gotchas found this session: until DebugTools answers W056, read the release check's whole printout for "Failure Summary": it ends the same way when a test failed. A measured gap to a text's box is not a gap to the text: look at a picture too. Two Bash calls sent together can run one after the other, so they are no load on each other. MATLAB's default figure size follows the screen, so a test that depends on size sets its own.
-Not checked: the cloud-folder warning on a Mac. What slows the processor now and then (W060), and which screen MATLAB saw at 703 x 423 (W059).
-Commit message ready: none pending (all committed).
-Context not carried over: none.
+# Handoff — 2026-12-26 00:29 ET
+Was doing: W008, the tolerance and the seam count in countObstaclesInPath: done and tested. W007, the first release PlannerTools_2026_12_26: everything is on branch claude/2026-12-25-kit-add, the release check passes (198 of 198 test sections), the release notes are in README.md. Pushed, not merged.
+Files touched (uncommitted): none after the last commit (see git log)
+Running now: nothing
+Next step: after Sean's merge and release: add "Done: PlannerTools_2026_12_26" to the receipt RCPT_PlannerTools_for__Kit_W118.md in the Kit's mailbox. If the release is made on a later day, its name changes: README.md "Release notes" and the main demo's history line hold it.
+Open questions: none
+Waiting on the user: the merge, then the release
+Gotchas found this session: none new
+Commit message ready: the merge message and the release notes are in Project_PlannerTools\commits\PlannerTools\
+Context not carried over: none
