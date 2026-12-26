@@ -72,3 +72,8 @@ Affects: W008; Documents/Documentation_PlannerTools_seamCount.md, which holds th
 "Every narrow spot" is on a seam: also where the path goes between two obstacles nearer than the tolerance to each other, one on its left and one on its right, whichever way it runs.  ← Q007 A
 Why: a path along the edges of two squares that touch at a corner goes through a gap of zero width, though one side is free at every place.
 Affects: W008; the design file, section 2.
+
+## D012 · 2026-12-26 01:45 ET · Sean Brennan
+"Yes, try the install": Claude may download PlannerTools_2026_12_26 and the newest DebugTools into a scratch folder, to check that the release installs.  ← Q008 A
+Why: it is the last check of goal G1.
+Affects: W011. Downloaded: those two releases and nothing else.

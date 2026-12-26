@@ -71,6 +71,7 @@ It shows that there is room beside each place. It does not show that one shifted
 All done for the first release. How it was checked:
 
 1. 34 small maps with answers worked out by hand, each also backwards, turned by 30 degrees and made 1000 times larger: `script_test_fcn_PlannerTools_countObstaclesInPath`, case 20005.
+   A test of its own, case 20008, holds two seams with a turn between them.
 2. 1,150 random maps against a slow version that shares no code with the function: it tries thousands of places and looks from each. 1,139 agree. The other 11 were looked at one by one; in each the slow version had stepped over a thin tip or a place of no length, and the function follows this document.
 3. No tolerance: 500 random paths give the same counts as BoundedAStar's original.
 
@@ -88,7 +89,7 @@ All done for the first release. How it was checked:
 
 - 2026-12-25 23:15 and 23:42, Sean Brennan, relayed by the Kit (Q005): going along an edge counts as around, "assuming a user can specify a small distance away from an edge - like a tolerance, say 0.01 meters"; and "there may be a need for a third type of classification ... 'on a seam'". To be fixed "now ... rather than releasing with known issues". Claude chose sections 3 to 5.
 - 2026-12-25, between 23:45 and 23:59, Sean Brennan (Q007 A, clicked in this repo's chat): "Every narrow spot" is a seam. Asked while writing this file, because the agreed rule disagreed with itself where corners touch (the picture in section 2): "look left and right" called path 1 a seam but not paths 2 and 3, while "two obstacles touching at one point" is a seam in all three. Not chosen: (B) straight left and right only; (C) only obstacles that truly touch.
-- 2026-12-26, Claude: three flaws in the first version of the narrow-spot rule and of turns, found with the random maps, and mended in sections 2 and 5. A sharp turn beside two close obstacles, a sharp turn at the corner of a single square, and two seams joined around a turn.
+- 2026-12-26, Claude: three flaws in the first version of the narrow-spot rule and of turns, found with the random maps, and mended in sections 2 and 5. A sharp turn beside two close obstacles, a sharp turn at the corner of a single square, and two seams joined around a turn. Each now has a hand-worked test (cases 20005 and 20008).
 
 ## Sources
 

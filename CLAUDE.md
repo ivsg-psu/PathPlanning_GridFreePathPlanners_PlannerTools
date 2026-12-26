@@ -18,7 +18,7 @@
 ## Purpose
 Helper functions that two or more grid-free path planners share, so that a planner can use them without installing all of BoundedAStar: `checkReachability`, `calculatePointToLineDistSquared`, `polytopesNearLine` (calls the one before it), `countObstaclesInPath` and `linePolytopeIntersections`, each named `fcn_PlannerTools_<name>`. (from README.md; D002)
 
-**State (2026-12-26): the first release, PlannerTools_2026_12_26, is ready and waits for Sean's merge.** The five functions were moved here from BoundedAStar, with three bugs fixed. BoundedAStar still uses its own copies.
+**State (2026-12-26): released as PlannerTools_2026_12_26.** The five functions were moved here from BoundedAStar, with three bugs fixed. BoundedAStar still uses its own copies.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -29,11 +29,11 @@ Helper functions that two or more grid-free path planners share, so that a plann
 ## Commands
 - Demo: run `script_demo_PlannerTools` from the repo root. It sets the path and two environment flags, then opens the demo menu. (from script_demo_PlannerTools.m:112-113, :182-193)
 - One test: run the demo once, then `script_test_fcn_PlannerTools_<name>`. No library is needed.
-- Release check, which is also the full test suite: the section "Check if repo is ready for release", switched off by `if 1==0`. It downloads DebugTools first, which needs Sean's yes. Passed 2026-12-26 with DebugTools_2026_12_24: 198 of 198 test sections. (from script_demo_PlannerTools.m:126-133)
+- Release check, which is also the full test suite: the section "Check if repo is ready for release", switched off by `if 1==0`. It downloads DebugTools first, which needs Sean's yes. Passed 2026-12-26 with DebugTools_2026_12_24: 199 of 199 test sections. (from script_demo_PlannerTools.m:126-133)
 - Under `matlab -batch` the menu is skipped, unless `MATLABFLAG_PLANNERTOOLS_DEMO_MENU_RESPONSES` holds the answers, such as `1|q`. (from script_demo_PlannerTools.m:182-184)
 
 ## Layout (only what differs from the profile's standard)
-- `DemoScripts/`: one demo, a draft, run from the demo script's menu. (from script_demo_PlannerTools.m:172)
+- `DemoScripts/`: one demo, run from the demo script's menu. (from script_demo_PlannerTools.m:172)
 - `Functions/`: the five planner functions, and the three functions behind the demos, copied from Templates: `demoPanels`, `demoMenu`, `demoIcon`. Each has its test beside it. (from the folder)
 - `Data/`: only its README. `Utilities/` (git-ignored) exists only where the release check has run: `dependencies.json` is `[]`, so the demo installs nothing. (from the folder; script_demo_PlannerTools.m:343)
 

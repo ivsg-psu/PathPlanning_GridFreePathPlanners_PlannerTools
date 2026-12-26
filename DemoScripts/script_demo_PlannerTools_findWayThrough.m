@@ -1,5 +1,5 @@
 %% script_demo_PlannerTools_findWayThrough
-% Demo (a draft): find a way from a start to a finish between obstacles, in
+% Demo: find a way from a start to a finish between obstacles, in
 % a few steps that use each of this repo's five planner functions once:
 %       fcn_PlannerTools_polytopesNearLine
 %       fcn_PlannerTools_calculatePointToLineDistSquared
@@ -30,6 +30,10 @@
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script, as a draft for the first release
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - No longer a draft: reviewed and passed by Sean Brennan. No change to the
+%   % code
 
 % TO-DO:
 %

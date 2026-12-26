@@ -20,6 +20,7 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added the cases with a tolerance: around, through and on a seam
+% - Added case 20008: two seams with a turn between them stay two
 
 % TO-DO:
 %
@@ -356,6 +357,34 @@ for ith_case = 1:length(twiceCases)
         errorID = ME.identifier;
     end
     assert(strcmp(errorID,'PlannerTools:countObstaclesInPath:givenTwice'), 'case %.0f: %s', ith_case, errorID);
+end
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: with a tolerance, two seams with a turn between them stay two
+figNum = 20008;
+titleString = sprintf('TEST case: with a tolerance, two seams with a turn between them stay two');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% The path comes down between a diamond (on its left) and a box (on its
+% right), which are 1 apart: the first seam. It turns sharply right at
+% [4 2]. Then it goes between that box, now above it, and a box below it,
+% also 1 apart: the second seam. Between the two there is room above it. The
+% two were once joined into one, as the look for the first gap reached
+% around the turn
+polytopes = fcn_INTERNAL_makePolytopes({ ...
+    [4.5 2; 5 2.5; 4.5 3; 4 2.5]; ... % the diamond
+    [2 2; 3 2; 3 3; 2 3]; ...         % the box above
+    [3 0; 4 0; 4 1; 3 1]});           % the box below
+pathXY = [2 5; 4 2; 0 1];
+for ith_way = 1:2 % forward, then backwards
+    path = fcn_INTERNAL_makePath(pathXY);
+    [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=polytopes, Tolerance=1.2);
+    assert(isequal([numAround numThrough numOnSeam],[0 0 2]), 'way %.0f: %.0f seams', ith_way, numOnSeam);
+    pathXY = flipud(pathXY);
 end
 
 % Make sure plot did NOT open up
