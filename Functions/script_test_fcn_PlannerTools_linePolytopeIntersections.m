@@ -20,6 +20,9 @@
 % - Tests the optional inputs given by position, by name, and both ways
 % - Added BUG case 90001 for bug B001
 
+% - Every section makes its own inputs, so it can be run by itself, as
+%   % DebugTools' release check does
+
 % TO-DO:
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu
@@ -185,9 +188,7 @@ titleString = sprintf('TEST case: the optional inputs by position and by name gi
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
-[polytopes, edges] = fcn_INTERNAL_makeTwoPolytopeMap();
-[D, di, numIntersections] = fcn_INTERNAL_findCrossings([0 4],[20 4],edges);
-requiredInputs = {0,4,20,4,edges.xjP,edges.yjP,D,di,numIntersections,polytopes};
+[requiredInputs, edges] = fcn_INTERNAL_makeRequiredInputs();
 edgeEnds = [edges.xjQ; edges.yjQ];
 startFinish = [0 4 13 -1 1; 20 4 14 -1 1];
 
@@ -239,6 +240,7 @@ titleString = sprintf('TEST case: Wrong inputs are errors, each with its own ID'
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
+requiredInputs = fcn_INTERNAL_makeRequiredInputs();
 badValues = {
     1,  [0 0],   'PlannerTools:linePolytopeIntersections:badLines';     % xiP as a row
     2,  'a',     'PlannerTools:linePolytopeIntersections:badLines';     % yiP not a number
@@ -285,6 +287,7 @@ figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
+requiredInputs = fcn_INTERNAL_makeRequiredInputs();
 crossings = fcn_PlannerTools_linePolytopeIntersections(requiredInputs{:},'FigNum',[]);
 assert(isequal(crossings.index,[4 8 10 12]));
 
@@ -297,6 +300,7 @@ figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
+requiredInputs = fcn_INTERNAL_makeRequiredInputs();
 crossings = fcn_PlannerTools_linePolytopeIntersections(requiredInputs{:},'FigNum',-1);
 assert(isequal(crossings.index,[4 8 10 12]));
 
@@ -311,6 +315,7 @@ figure(figNum);
 close(figNum);
 
 Niterations = 100;
+requiredInputs = fcn_INTERNAL_makeRequiredInputs();
 fprintf(1,'Timing %.0f calls in each of three modes (about 1 s)...\n', Niterations);
 
 % Normal mode
@@ -418,6 +423,15 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_makeRequiredInputs
+function [requiredInputs, edges] = fcn_INTERNAL_makeRequiredInputs()
+% The ten required inputs, in order, for one line at y = 4 that crosses both
+% polytopes of the map
+[polytopes, edges] = fcn_INTERNAL_makeTwoPolytopeMap();
+[D, di, numIntersections] = fcn_INTERNAL_findCrossings([0 4],[20 4],edges);
+requiredInputs = {0,4,20,4,edges.xjP,edges.yjP,D,di,numIntersections,polytopes};
+end % Ends fcn_INTERNAL_makeRequiredInputs
 
 %% fcn_INTERNAL_makeTwoPolytopeMap
 function [polytopes, edges] = fcn_INTERNAL_makeTwoPolytopeMap()

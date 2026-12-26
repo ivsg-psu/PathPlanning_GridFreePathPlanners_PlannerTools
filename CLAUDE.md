@@ -28,14 +28,14 @@ Helper functions that two or more grid-free path planners share, so that a plann
 
 ## Commands
 - Demo: run `script_demo_PlannerTools` from the repo root. It sets the path and two environment flags, then opens the demo menu. (from script_demo_PlannerTools.m:112-113, :182-193)
-- One test: run the demo once, then `script_test_fcn_PlannerTools_<name>`. All eight pass, run one by one, 2026-12-25; no library is needed.
-- Release check: the section "Check if repo is ready for release", switched off by `if 1==0`. It downloads DebugTools first. Not run yet. (from script_demo_PlannerTools.m:126-133)
+- One test: run the demo once, then `script_test_fcn_PlannerTools_<name>`. No library is needed.
+- Release check, which is also the full test suite: the section "Check if repo is ready for release", switched off by `if 1==0`. It downloads DebugTools first, which needs Sean's yes. Passed 2026-12-25 with DebugTools_2026_12_24: 191 of 191 test sections. (from script_demo_PlannerTools.m:126-133)
 - Under `matlab -batch` the menu is skipped, unless `MATLABFLAG_PLANNERTOOLS_DEMO_MENU_RESPONSES` holds the answers, such as `1|q`. (from script_demo_PlannerTools.m:182-184)
 
 ## Layout (only what differs from the profile's standard)
 - `DemoScripts/`: one demo, a draft, run from the demo script's menu. (from script_demo_PlannerTools.m:172)
 - `Functions/`: the five planner functions, and the three functions behind the demos, copied from Templates: `demoPanels`, `demoMenu`, `demoIcon`. Each has its test beside it. (from the folder)
-- `Data/`: only its README. No `Utilities/` folder: `dependencies.json` is `[]`, so the demo installs nothing. (from the folder; script_demo_PlannerTools.m:343)
+- `Data/`: only its README. `Utilities/` (git-ignored) exists only where the release check has run: `dependencies.json` is `[]`, so the demo installs nothing. (from the folder; script_demo_PlannerTools.m:343)
 
 ## Single sources ("one list in one place")
 - Dependencies: `dependencies.json`. (from script_demo_PlannerTools.m:81-83)
@@ -44,7 +44,7 @@ Helper functions that two or more grid-free path planners share, so that a plann
 - What changed from BoundedAStar's functions: README.md, "Moving from BoundedAStar".   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-- Units: any, as long as all inputs of a call agree. This is Claude's default, waiting on Sean (Q004). (from README.md, "Units")
+- Units: any, as long as all inputs of a call agree. (D007; README.md, "Units")
 - Calls: the five planner functions take optional inputs by position, in BoundedAStar's order, and by name; both for one input is an error; `FigNum=-1` is fast mode. The three demo helpers take names only. (D004; README.md, "Calling Convention")
 - No other library: input checks and plots use MATLAB's own functions, each input error with its own ID, and tests make their own maps. (D003)
 
@@ -67,4 +67,4 @@ Helper functions that two or more grid-free path planners share, so that a plann
 - **The release check changes a tracked file:** it installs DebugTools into `Utilities/` and copies the newest installer over `Installer/fcn_DebugTools_autoInstallRepos.m`. (from script_demo_PlannerTools.m:128; Installer/fcn_DebugTools_autoInstallRepos.m:919-920, :1625)
 - `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes `Utilities/`; it is switched off by `if 1==0`. (from script_demo_PlannerTools.m:101, :236)
 - The menu's test script writes to the Windows temp folder, not the repo. (from script_test_fcn_PlannerTools_demoMenu.m:575)
-- `fcn_DebugTools_testRepoForRelease` is not on this computer's copy of the repo: not read.
+- **The release check runs every `%%` section of a test script by itself:** a section must make its own inputs, never use a variable from an earlier section. (from DebugTools' fcn_DebugTools_testRepoForRelease.m:591-592)

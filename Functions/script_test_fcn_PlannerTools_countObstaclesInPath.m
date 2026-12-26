@@ -16,6 +16,9 @@
 %   % so no library is needed
 % - Tests the optional input given by position, by name, and both ways
 
+% - Every section makes its own inputs, so it can be run by itself, as
+%   % DebugTools' release check does
+
 % TO-DO:
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu
@@ -129,9 +132,7 @@ figure(figNum); close(figNum);
 % - the start is given twice here, and the second one counts as one "around"
 % - three corners in a row on obstacle 9 count as one "through" (the first
 %   two) and one "around" (the third)
-obstacleIDs = [-1 -1 9 9 9 4 4 2 2 7 7 -1]';
-numPoints = length(obstacleIDs);
-route = [(1:numPoints)' zeros(numPoints,1) (1:numPoints)' obstacleIDs zeros(numPoints,1)];
+route = fcn_INTERNAL_makeRoute();
 [numAround, numThrough] = fcn_PlannerTools_countObstaclesInPath(route);
 assert(isequal(numAround,2));
 assert(isequal(numThrough,4));
@@ -146,6 +147,7 @@ titleString = sprintf('TEST case: the optional input by position and by name giv
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
+route = fcn_INTERNAL_makeRoute();
 [aroundByName, throughByName]         = fcn_PlannerTools_countObstaclesInPath(route,FigNum=-1);
 [aroundByPosition, throughByPosition] = fcn_PlannerTools_countObstaclesInPath(route,-1);
 assert(isequal([aroundByName throughByName],[2 4]));
@@ -227,6 +229,7 @@ figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
+route = fcn_INTERNAL_makeRoute();
 [numAround, numThrough] = fcn_PlannerTools_countObstaclesInPath(route,FigNum=[]);
 assert(isequal([numAround numThrough],[2 4]));
 
@@ -239,6 +242,7 @@ figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
+route = fcn_INTERNAL_makeRoute();
 [numAround, numThrough] = fcn_PlannerTools_countObstaclesInPath(route,FigNum=-1);
 assert(isequal([numAround numThrough],[2 4]));
 
@@ -253,6 +257,7 @@ figure(figNum);
 close(figNum);
 
 Niterations = 100;
+route = fcn_INTERNAL_makeRoute();
 fprintf(1,'Timing %.0f calls in each of three modes (about 1 s)...\n', Niterations);
 
 % Normal mode
@@ -338,3 +343,11 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_makeRoute
+function route = fcn_INTERNAL_makeRoute()
+% A route of 12 points. The obstacle IDs are what the function counts by
+obstacleIDs = [-1 -1 9 9 9 4 4 2 2 7 7 -1]';
+numPoints = length(obstacleIDs);
+route = [(1:numPoints)' zeros(numPoints,1) (1:numPoints)' obstacleIDs zeros(numPoints,1)];
+end % Ends fcn_INTERNAL_makeRoute

@@ -23,6 +23,9 @@
 % - Added BUG cases 90002 and 90003 for bugs B002 and B003, and checks of
 %   % numSteps
 
+% - Every section makes its own inputs, so it can be run by itself, as
+%   % DebugTools' release check does
+
 % TO-DO:
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu
@@ -139,7 +142,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 % Four points: 1 sees 2, 2 sees 3, and 4 sees only itself
-vgraph = [1 1 0 0; 1 1 1 0; 0 1 1 0; 0 0 0 1];
+vgraph = fcn_INTERNAL_makeFourPointGraph();
 
 flagsIsReachable = fcn_PlannerTools_checkReachability(vgraph, 1, 3);
 assert(isequal(flagsIsReachable,1)); % 3 is reached from 1 through 2
@@ -157,6 +160,7 @@ titleString = sprintf('TEST case: several finishes, as a row or a column');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
+vgraph = fcn_INTERNAL_makeFourPointGraph();
 assert(isequal(fcn_PlannerTools_checkReachability(vgraph, 1, [4 3]),1));
 assert(isequal(fcn_PlannerTools_checkReachability(vgraph, 1, [4; 3]),1));
 assert(isequal(fcn_PlannerTools_checkReachability(vgraph, 4, [1 2 3]),0));
@@ -186,6 +190,7 @@ titleString = sprintf('TEST case: the optional inputs by position and by name gi
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
+vgraph = fcn_INTERNAL_makeFourPointGraph();
 somePoints = [0 0 0; 1 0 1; 1 1 2; 5 5 0];
 byName     = cell(1,3);
 byPosition = cell(1,3);
@@ -234,6 +239,7 @@ titleString = sprintf('TEST case: Wrong inputs are errors, each with its own ID'
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
+vgraph = fcn_INTERNAL_makeFourPointGraph();
 badCases = {
     {'abc',1,3},                 'PlannerTools:checkReachability:badVgraph'; % not numbers
     {[1 1 0; 0 1 1],1,3},        'PlannerTools:checkReachability:badVgraph'; % not square
@@ -280,6 +286,7 @@ figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
+vgraph = fcn_INTERNAL_makeFourPointGraph();
 flagsIsReachable = fcn_PlannerTools_checkReachability(vgraph, 1, 3, FigNum=[]);
 assert(isequal(flagsIsReachable,1));
 
@@ -292,6 +299,7 @@ figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
+vgraph = fcn_INTERNAL_makeFourPointGraph();
 flagsIsReachable = fcn_PlannerTools_checkReachability(vgraph, 1, 3, FigNum=-1);
 assert(isequal(flagsIsReachable,1));
 
@@ -306,6 +314,7 @@ figure(figNum);
 close(figNum);
 
 Niterations = 100;
+vgraph = fcn_INTERNAL_makeFourPointGraph();
 fprintf(1,'Timing %.0f calls in each of three modes (about 1 s)...\n', Niterations);
 
 % Normal mode
@@ -446,3 +455,9 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_makeFourPointGraph
+function vgraph = fcn_INTERNAL_makeFourPointGraph()
+% Four points: 1 sees 2, 2 sees 3, and 4 sees only itself
+vgraph = [1 1 0 0; 1 1 1 0; 0 1 1 0; 0 0 0 1];
+end % Ends fcn_INTERNAL_makeFourPointGraph
