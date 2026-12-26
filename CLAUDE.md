@@ -18,7 +18,7 @@
 ## Purpose
 Helper functions that two or more grid-free path planners share, so that a planner can use them without installing all of BoundedAStar: `checkReachability`, `calculatePointToLineDistSquared`, `polytopesNearLine` (calls the one before it), `countObstaclesInPath` and `linePolytopeIntersections`, each named `fcn_PlannerTools_<name>`. (from README.md; D002)
 
-**State (2026-12-26): the first release, PlannerTools_2026_12_26, is ready and waits for Sean's merge.** The five functions were moved here from BoundedAStar, with three bugs fixed. BoundedAStar still uses its own copies.
+**State (2026-12-26): released as PlannerTools_2026_12_26.** The five functions were moved here from BoundedAStar, with three bugs fixed. BoundedAStar still uses its own copies.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
