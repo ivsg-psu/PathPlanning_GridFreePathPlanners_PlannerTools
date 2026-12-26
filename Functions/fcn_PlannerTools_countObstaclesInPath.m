@@ -38,7 +38,9 @@ function [numAround, numThrough] = fcn_PlannerTools_countObstaclesInPath(path, f
 %      corner, and its next point is not on the same obstacle
 %
 %      numThrough: how many obstacles the path goes through: two points in
-%      a row are on the same obstacle. Such a pair counts once.
+%      a row are on the same obstacle. Such a pair counts once. Note that
+%      going along one edge, from a corner to the next, counts as through
+%      too, as only the obstacle IDs are compared.
 %
 % DEPENDENCIES:
 %

@@ -1,5 +1,5 @@
-% script_test_fcn_Templates_demoPanels.m
-% tests fcn_Templates_demoPanels.m
+% script_test_fcn_PlannerTools_demoPanels.m
+% tests fcn_PlannerTools_demoPanels.m
 %
 % IVSG template: test script v1.2 (2026-12-12)
 
@@ -10,7 +10,7 @@
 %   % (VertexSkeleton W024, W025)
 %
 % 2026_12_16 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - copied into Templates for fcn_Templates_demoPanels (Templates W034)
+% - copied into Templates for fcn_PlannerTools_demoPanels (Templates W034)
 % - eight buttons now (Close added); TEST 20010: the Close button, and
 %   % the q and Escape keys, close the figure (Templates Q031)
 % - TEST 20001 checks Play / Pause is framed with a thick border and bold
@@ -67,6 +67,9 @@
 % - TEST 20018: uses a demo's own figure size, not this computer's default,
 %   % which may be too short for the title check, and checks the title's
 %   % room in shorter figures too (Dijkstra's request W008; Templates W055)
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Copied from Templates (release v1.10) and renamed for this repo
 
 % TO-DO:
 %
@@ -125,7 +128,7 @@ panels(2).DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawSquare(axesHandle,
 %               keeps the figure for the reader to step through, until
 %               they close it)
 %   FigNum    - the figure to use
-demoFigure = fcn_Templates_demoPanels(panels, Goal='Demo: a square', WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, Goal='Demo: a square', WaitAtEnd=false, FigNum=figNum);
 
 % For automatic testing only: check the results. It played to the end of
 % the last panel, and stopped.
@@ -164,7 +167,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, Goal='Test goal', StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, Goal='Test goal', StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(2==state.Panel && 1==state.Step && ~state.IsPlaying);
@@ -250,7 +253,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 
 % From panel 1 (one step): step forward goes to panel 2, step 1
 fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
@@ -297,7 +300,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 keyFcn = get(demoFigure, 'WindowKeyPressFcn');
 
 keyFcn(demoFigure, struct('Key','downarrow'));   % next panel
@@ -339,7 +342,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, PlaySpeed=1000, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, PlaySpeed=1000, WaitAtEnd=false, FigNum=figNum);
 
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(3==state.Panel && 2==state.Step && ~state.IsPlaying);
@@ -359,8 +362,8 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-firstFigure = fcn_Templates_demoPanels(panels, FigureTag='test_demoPanels_tag', AutoPlay=false, WaitAtEnd=false);
-secondFigure = fcn_Templates_demoPanels(panels, FigureTag='test_demoPanels_tag', AutoPlay=false, WaitAtEnd=false);
+firstFigure = fcn_PlannerTools_demoPanels(panels, FigureTag='test_demoPanels_tag', AutoPlay=false, WaitAtEnd=false);
+secondFigure = fcn_PlannerTools_demoPanels(panels, FigureTag='test_demoPanels_tag', AutoPlay=false, WaitAtEnd=false);
 assert(firstFigure==secondFigure);
 assert(isscalar(findobj(groot,'Type','figure','Tag','test_demoPanels_tag')));
 % Cleared before reuse: still nine buttons (eight shown, the other of
@@ -376,7 +379,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
 panels(2).Seconds = [0.1 0.2 0.3 0.4];
-demoFigure = fcn_Templates_demoPanels(panels, PlaySpeed=1000, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, PlaySpeed=1000, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(3==state.Panel && 2==state.Step);
 
@@ -392,16 +395,16 @@ figure(figNum); close(figNum);
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 goodPanels = fcn_INTERNAL_threePanels(drawCounter);
 badCases = {
-    {struct('Lines',{{'x'}})},                      'Templates:demoPanels:badPanels';  % fields missing
-    {fcn_INTERNAL_setField(goodPanels,1,'Nsteps',0)}, 'Templates:demoPanels:badPanels';  % no steps
-    {fcn_INTERNAL_setField(goodPanels,2,'Seconds',[1 2])}, 'Templates:demoPanels:badPanels'; % wrong number of Seconds
-    {fcn_INTERNAL_setField(goodPanels,1,'DrawFcn','draw')}, 'Templates:demoPanels:badPanels'; % not a function
-    {goodPanels, 'StartPanel', 4},                  'Templates:demoPanels:badOption';  % past the last panel
-    {goodPanels, 'PlaySpeed', 0},                   'Templates:demoPanels:badOption'};
+    {struct('Lines',{{'x'}})},                      'PlannerTools:demoPanels:badPanels';  % fields missing
+    {fcn_INTERNAL_setField(goodPanels,1,'Nsteps',0)}, 'PlannerTools:demoPanels:badPanels';  % no steps
+    {fcn_INTERNAL_setField(goodPanels,2,'Seconds',[1 2])}, 'PlannerTools:demoPanels:badPanels'; % wrong number of Seconds
+    {fcn_INTERNAL_setField(goodPanels,1,'DrawFcn','draw')}, 'PlannerTools:demoPanels:badPanels'; % not a function
+    {goodPanels, 'StartPanel', 4},                  'PlannerTools:demoPanels:badOption';  % past the last panel
+    {goodPanels, 'PlaySpeed', 0},                   'PlannerTools:demoPanels:badOption'};
 for ith_case = 1:size(badCases,1)
     flag_errored = false;
     try
-        fcn_Templates_demoPanels(badCases{ith_case,1}{:}, 'AutoPlay', false, 'WaitAtEnd', false, 'FigNum', figNum);
+        fcn_PlannerTools_demoPanels(badCases{ith_case,1}{:}, 'AutoPlay', false, 'WaitAtEnd', false, 'FigNum', figNum);
     catch ME
         flag_errored = true;
         assert(strcmp(ME.identifier, badCases{ith_case,2}));
@@ -421,7 +424,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 speedHandle = findobj(demoFigure,'Tag','demoPanels_speed');
 assert(strcmp(get(speedHandle,'String'), '1.0x'));
 
@@ -449,7 +452,7 @@ fcn_INTERNAL_press(demoFigure, 'demoPanels_faster');
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(state.IsPlaying && abs(state.PlaySpeed-1/3) < 1E-12);
 % A speed off the ladder (as a test's 1000) moves to the nearest rung
-demoFigure = fcn_Templates_demoPanels(panels, PlaySpeed=1000, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, PlaySpeed=1000, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 fcn_INTERNAL_press(demoFigure, 'demoPanels_slower');
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(4==state.PlaySpeed);
@@ -466,7 +469,7 @@ drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
 % Panel 2 draws its steps as two tiles, hiding the main axes
 panels(2).DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawTiles(axesHandle, stepIndex);
-demoFigure = fcn_Templates_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 mainAxes = state.Axes;
 assert(2==numel(findall(demoFigure,'Type','axes','Tag','demoPanels_tile')));
@@ -491,18 +494,18 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
 % The Close button is the last of the eight, and closes the figure
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 assert(strcmp(get(findobj(demoFigure,'Tag','demoPanels_close'),'UserData'), 'close')); % the cross icon
 assert(startsWith(get(findobj(demoFigure,'Tag','demoPanels_close'),'TooltipString'), 'Close'));
 fcn_INTERNAL_press(demoFigure, 'demoPanels_close');
 assert(~ishghandle(demoFigure));
 % The q key closes it
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 keyFcn = get(demoFigure, 'WindowKeyPressFcn');
 keyFcn(demoFigure, struct('Key','q','Character','q'));
 assert(~ishghandle(demoFigure));
 % The Escape key closes it
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 keyFcn = get(demoFigure, 'WindowKeyPressFcn');
 keyFcn(demoFigure, struct('Key','escape'));
 assert(~ishghandle(demoFigure));
@@ -518,7 +521,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter); % 1, 4 and 2 steps: 7 in all
-demoFigure = fcn_Templates_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 progressAxes = findall(demoFigure,'Tag','demoPanels_progress');
 assert(isscalar(progressAxes) && strcmp(get(progressAxes,'HandleVisibility'),'off'));
 assert(isequal(get(progressAxes,'XLim'), [0 7]));
@@ -559,10 +562,10 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-% For automatic testing only: what fcn_Templates_demoMenu sets while it is
+% For automatic testing only: what fcn_PlannerTools_demoMenu sets while it is
 % open, here at 2x
 setappdata(groot, 'demoPanelsSessionSpeed', 2);
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(2==state.PlaySpeed, 'the demo did not start at the session speed');
 assert(strcmp(get(findobj(demoFigure,'Tag','demoPanels_speed'),'String'), '2.0x'));
@@ -570,12 +573,12 @@ assert(strcmp(get(findobj(demoFigure,'Tag','demoPanels_speed'),'String'), '2.0x'
 fcn_INTERNAL_press(demoFigure, 'demoPanels_faster');
 assert(3==getappdata(groot, 'demoPanelsSessionSpeed'));
 % A PlaySpeed given to the call wins over the session's
-demoFigure = fcn_Templates_demoPanels(panels, PlaySpeed=1000, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, PlaySpeed=1000, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(1000==state.PlaySpeed);
 % With no menu session, the default 1.0x
 rmappdata(groot, 'demoPanelsSessionSpeed');
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(1==state.PlaySpeed);
 fcn_INTERNAL_press(demoFigure, 'demoPanels_faster');
@@ -593,7 +596,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 panels = struct('Lines', {{'No legend'}, {'A long legend outside the axes'}}, 'Nsteps', {1, 1}, 'Seconds', {0.5, 0.5}, ...
     'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_drawWithLegend(axesHandle, false), ...
     @(axesHandle, stepIndex) fcn_INTERNAL_drawWithLegend(axesHandle, true)});
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 boxWithoutLegend = get(state.Axes, 'InnerPosition');
 fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
@@ -622,7 +625,7 @@ panels = struct('Lines', {{'A still'}, {'A long animation'}}, 'Nsteps', {1, 200}
     'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_drawSquare(axesHandle, 0), ...
     @(axesHandle, stepIndex) fcn_INTERNAL_drawSquare(axesHandle, 0.002*stepIndex)}, ...
     'Marks', {[], [40 100 160]});
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 progressAxes = findall(demoFigure,'Tag','demoPanels_progress');
 % Three marks, at x = step - 0.5
 markLines = findall(progressAxes,'Tag','demoPanels_progressMark');
@@ -645,11 +648,11 @@ badPanels = panels;
 badPanels(2).Marks = [0 300];
 errorID = '';
 try
-    fcn_Templates_demoPanels(badPanels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+    fcn_PlannerTools_demoPanels(badPanels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 catch thisError
     errorID = thisError.identifier;
 end
-assert(strcmp(errorID, 'Templates:demoPanels:badPanels'), 'marks outside the steps were not an error');
+assert(strcmp(errorID, 'PlannerTools:demoPanels:badPanels'), 'marks outside the steps were not an error');
 
 % Make sure plot opened up
 assert(~isempty(findobj(demoFigure,'Type','axes')));
@@ -666,7 +669,7 @@ drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
 % Panel 2 draws each step on one map tile, hiding the main axes
 panels(2).DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawGeoTile(axesHandle, stepIndex);
-demoFigure = fcn_Templates_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 mainAxes = state.Axes;
 assert(isscalar(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_tile')));
@@ -694,7 +697,7 @@ drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
 % Panel 2 (4 steps) makes its map tile once, then reuses it
 panels(2).DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawPanelTile(axesHandle, stepIndex);
-demoFigure = fcn_Templates_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 firstTile = findall(demoFigure,'Type','geoaxes','Tag','demoPanels_panelTile');
 assert(isscalar(firstTile), 'panel 2 did not make one panel tile');
 % The next steps of the same panel: the same tile, not a new one
@@ -741,7 +744,7 @@ for stepSeconds = [0.3 0.6 1.2 2.4 4.8]
     panels = fcn_INTERNAL_threePanels(drawCounter);
     panels(2).Seconds = stepSeconds;
     panels(2).FrameFcn = @(axesHandle, stepIndex, fraction) fcn_INTERNAL_recordFrame(frameLog, stepIndex, fraction);
-    demoFigure = fcn_Templates_demoPanels(panels, StartPanel=2, PlaySpeed=1, WaitAtEnd=false, FigNum=figNum);
+    demoFigure = fcn_PlannerTools_demoPanels(panels, StartPanel=2, PlaySpeed=1, WaitAtEnd=false, FigNum=figNum);
     frames = frameLog('frames');
     framesPerStep = arrayfun(@(k) sum(frames(:,1)==k), 1:4);
     fprintf(1,'   frames per step of panel 2, at %.1f s per step: %s\n', stepSeconds, mat2str(framesPerStep));
@@ -768,16 +771,16 @@ fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
 assert(size(frameLog('frames'),1)==size(frames,1), 'stepping while paused drew frames');
 % At a very high speed the step's time is used up by its drawing: no frames
 frameLog('frames') = zeros(0,2);
-demoFigure = fcn_Templates_demoPanels(panels, StartPanel=2, PlaySpeed=1000, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, StartPanel=2, PlaySpeed=1000, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(0==state.FrameCount && isempty(frameLog('frames')));
 % A FrameFcn that is not a function handle is an error
 flag_errored = false;
 try
-    fcn_Templates_demoPanels(fcn_INTERNAL_setField(panels,2,'FrameFcn','draw'), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+    fcn_PlannerTools_demoPanels(fcn_INTERNAL_setField(panels,2,'FrameFcn','draw'), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 catch ME
     flag_errored = true;
-    assert(strcmp(ME.identifier, 'Templates:demoPanels:badPanels'));
+    assert(strcmp(ME.identifier, 'PlannerTools:demoPanels:badPanels'));
 end
 assert(flag_errored);
 
@@ -798,7 +801,7 @@ panels = struct('Lines', {{'A changed look'}, {'A plain line'}}, 'Nsteps', {1, 1
 % By FigureTag, not by number: the figure then opens at a demo's own size.
 % (One made by number has this computer's default size; in a short one, the
 % title has less room under the narration, and the check below fails.)
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigureTag='test_demoPanels_cleanPlot');
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigureTag='test_demoPanels_cleanPlot');
 mainAxes = getappdata(demoFigure, 'demoPanelsState').Axes;
 plotBox = get(mainAxes, 'InnerPosition');
 assert(strcmp(get(get(mainAxes,'Title'),'String'), 'A title of its own'), 'the step''s own title was erased');
@@ -820,7 +823,7 @@ close(demoFigure);
 for figureHeight = [600 500 423]
     demoFigure = figure(figNum);
     set(demoFigure, 'Position', [100 100 703 figureHeight]);
-    fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+    fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
     titleRoom = fcn_INTERNAL_titleRoom(demoFigure);
     fprintf(1,'   figure %.0f pixels tall: %.1f pixels between the title and the narration\n', demoFigure.Position(4), titleRoom);
     assert(titleRoom >= 0, 'the title reaches into the narration in a short figure');
@@ -838,7 +841,7 @@ panels = struct('Lines', {{'Many legend entries'}}, 'Nsteps', 1, 'Seconds', 0.5,
 % (One made by number has this computer's default size, which may be wide
 % enough for fewer rows, and a hidden figure is not laid out again when
 % it is resized.)
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigureTag='test_demoPanels_legend');
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigureTag='test_demoPanels_legend');
 mainAxes = getappdata(demoFigure, 'demoPanelsState').Axes;
 legendHandle = get(mainAxes, 'Legend');
 fprintf(1,'   %.0f entries in %.0f columns, %.0f points, figure %.0f x %.0f pixels\n', numel(legendHandle.String), ...
@@ -865,7 +868,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % No panel asks: no zoom controls at all
 drawCounter = containers.Map('KeyType','char','ValueType','double');
-demoFigure = fcn_Templates_demoPanels(fcn_INTERNAL_threePanels(drawCounter), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(fcn_INTERNAL_threePanels(drawCounter), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 assert(isempty(findall(demoFigure,'-regexp','Tag','^demoPanels_zoom')), 'zoom controls were made though no panel asked');
 
 % Panel 1 still; panel 2 an animation whose limits move with each step
@@ -873,7 +876,7 @@ panels = struct('Lines', {{'A still'}, {'A moving view'}}, 'Nsteps', {1, 5}, 'Se
     'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_drawMovingView(axesHandle, 0), ...
     @(axesHandle, stepIndex) fcn_INTERNAL_drawMovingView(axesHandle, stepIndex)}, ...
     'AnimationControls', {[], true});
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 mainAxes = getappdata(demoFigure, 'demoPanelsState').Axes;
 zoomIn = findobj(demoFigure,'Tag','demoPanels_zoomIn');
 assert(strcmp(get(zoomIn,'Visible'),'off'), 'zoom controls show on a panel that did not ask');
@@ -915,9 +918,9 @@ assert(isequal(get(mainAxes,'XLim'), [1 11]));
 % A wrong value is an error
 flag_errored = false;
 try
-    fcn_Templates_demoPanels(fcn_INTERNAL_setField(panels,2,'AnimationControls','yes'), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+    fcn_PlannerTools_demoPanels(fcn_INTERNAL_setField(panels,2,'AnimationControls','yes'), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 catch ME
-    flag_errored = strcmp(ME.identifier, 'Templates:demoPanels:badPanels');
+    flag_errored = strcmp(ME.identifier, 'PlannerTools:demoPanels:badPanels');
 end
 assert(flag_errored);
 
@@ -932,7 +935,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
 panels(2).DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawOwnControl(axesHandle, stepIndex, drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 ownControl = findobj(demoFigure,'Tag','demoPanels_panelControl');
 assert(isscalar(ownControl));
 fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
@@ -961,7 +964,7 @@ panels = struct('Lines', {{'A moving view'}}, 'Nsteps', 3, 'Seconds', 0.3, ...
     'DrawFcn', @(axesHandle, stepIndex) fcn_INTERNAL_drawAndZoom(axesHandle, stepIndex), ...
     'FrameFcn', @(axesHandle, stepIndex, fraction) fcn_INTERNAL_moveView(axesHandle, stepIndex, fraction, frameLog), ...
     'AnimationControls', true);
-demoFigure = fcn_Templates_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(state.FrameCount > 0, 'no frames were drawn');
 assert(max(abs(state.ViewZoom - 1.5)) < 1E-9);
@@ -999,7 +1002,7 @@ fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, FigureTag='test_demoPanels_fast', PlaySpeed=1000, WaitAtEnd=false, FigNum=[]);
+demoFigure = fcn_PlannerTools_demoPanels(panels, FigureTag='test_demoPanels_fast', PlaySpeed=1000, WaitAtEnd=false, FigNum=[]);
 assert(strcmp(get(demoFigure,'Tag'),'test_demoPanels_fast'));
 close(demoFigure);
 
@@ -1010,7 +1013,7 @@ fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 % FigNum=-1 skips the input checks; the panels are still shown
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, FigureTag='test_demoPanels_fast', PlaySpeed=1000, WaitAtEnd=false, FigNum=-1);
+demoFigure = fcn_PlannerTools_demoPanels(panels, FigureTag='test_demoPanels_fast', PlaySpeed=1000, WaitAtEnd=false, FigNum=-1);
 state = getappdata(demoFigure, 'demoPanelsState');
 assert(3==state.Panel && 2==state.Step);
 close(demoFigure);
@@ -1025,13 +1028,13 @@ panels = fcn_INTERNAL_threePanels(drawCounter);
 
 normalTimer = tic;
 for ith_test = 1:Niterations
-    fcn_Templates_demoPanels(panels, FigureTag='test_demoPanels_speed', PlaySpeed=1000, WaitAtEnd=false, FigNum=[]);
+    fcn_PlannerTools_demoPanels(panels, FigureTag='test_demoPanels_speed', PlaySpeed=1000, WaitAtEnd=false, FigNum=[]);
 end
 slow_method = toc(normalTimer);
 
 fastTimer = tic;
 for ith_test = 1:Niterations
-    fcn_Templates_demoPanels(panels, FigureTag='test_demoPanels_speed', PlaySpeed=1000, WaitAtEnd=false, FigNum=-1);
+    fcn_PlannerTools_demoPanels(panels, FigureTag='test_demoPanels_speed', PlaySpeed=1000, WaitAtEnd=false, FigNum=-1);
 end
 fast_method = toc(fastTimer);
 close(findobj(groot,'Type','figure','Tag','test_demoPanels_speed'));
@@ -1081,7 +1084,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 labelHandle = findobj(demoFigure, 'Tag', 'demoPanels_label');
 labelBefore = get(labelHandle, 'String');
 
@@ -1128,7 +1131,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 drawCounter = containers.Map('KeyType','char','ValueType','double');
 panels = fcn_INTERNAL_threePanels(drawCounter);
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 playFrame = findobj(demoFigure, 'Tag', 'demoPanels_playFrame');
 bothButtons = findobj(playFrame, 'Style', 'pushbutton');
 assert(numel(bothButtons)==2);
@@ -1158,10 +1161,10 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 panels = struct('Lines', {{'Closed while drawing'}}, 'Nsteps', 2, 'Seconds', 0.1, ...
     'DrawFcn', @(axesHandle, stepIndex) fcn_INTERNAL_drawAndClose(axesHandle, stepIndex));
 % Closed at step 2, during play; then at step 1, before play starts
-demoFigure = fcn_Templates_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
 assert(~ishghandle(demoFigure));
 panels.DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawAndClose(axesHandle, 2);
-demoFigure = fcn_Templates_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
 assert(~ishghandle(demoFigure));
 
 %% BUG case: Steps do not get slower as an animation goes on
@@ -1178,7 +1181,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 numSteps = 40;
 panels = struct('Lines', {{'A long animation'}}, 'Nsteps', numSteps, 'Seconds', 0.1, ...
     'DrawFcn', @(axesHandle, stepIndex) fcn_INTERNAL_drawMovingView(axesHandle, 0.05*stepIndex), 'AnimationControls', true);
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 stepSeconds = zeros(1, numSteps-1);
 numObjects = zeros(1, numSteps-1);
 for ith_step = 1:numSteps-1
@@ -1218,7 +1221,7 @@ panels = struct('Lines', {{'With a color bar'}, {'Without a color bar'}}, 'Nstep
 % the test cannot choose
 set(figure(figNum), 'Position', [100 100 760 300]);
 drawnow; pause(0.5); % the new size is settled before the demo opens
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 plotWidths = fcn_INTERNAL_widthsOfSteps(demoFigure, numSteps);
 fprintf(1,'   short figure, plot width at each step: %s\n', sprintf('%.3f ', plotWidths));
 flagShortKept = max(abs(plotWidths - plotWidths(1))) < 1E-6;
@@ -1226,7 +1229,7 @@ flagShortKept = max(abs(plotWidths - plotWidths(1))) < 1E-6;
 close(demoFigure);
 set(figure(figNum), 'Position', [100 100 760 720]);
 drawnow; pause(0.5);
-demoFigure = fcn_Templates_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+demoFigure = fcn_PlannerTools_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 plotWidths = fcn_INTERNAL_widthsOfSteps(demoFigure, numSteps);
 fprintf(1,'   usual figure, plot width at each step: %s\n', sprintf('%.3f ', plotWidths));
@@ -1261,17 +1264,17 @@ if 1==0
     badPanels.Lines = {'no drawing function'};
     badPanels.Nsteps = 1;
     badPanels.Seconds = 1;
-    fcn_Templates_demoPanels(badPanels);
+    fcn_PlannerTools_demoPanels(badPanels);
 
     %% Fails because StartPanel is past the last panel
     goodPanels.Lines = {'one panel'};
     goodPanels.Nsteps = 1;
     goodPanels.Seconds = 1;
     goodPanels.DrawFcn = @(axesHandle, stepIndex) {};
-    fcn_Templates_demoPanels(goodPanels, StartPanel=2);
+    fcn_PlannerTools_demoPanels(goodPanels, StartPanel=2);
 
     %% Fails because the option name is misspelled
-    fcn_Templates_demoPanels(goodPanels, Start=1);
+    fcn_PlannerTools_demoPanels(goodPanels, Start=1);
 
 end
 
