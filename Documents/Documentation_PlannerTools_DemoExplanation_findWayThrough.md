@@ -1,6 +1,6 @@
 # Demo: find a way from start to finish between obstacles
 
-*A draft. Script `DemoScripts/script_demo_PlannerTools_findWayThrough.m`; it uses each of the repo's five planner functions once. Menu option 1 of `script_demo_PlannerTools`.*
+*Script `DemoScripts/script_demo_PlannerTools_findWayThrough.m`; it uses each of the repo's five planner functions once. Menu option 1 of `script_demo_PlannerTools`.*
 
 ## How to run it
 

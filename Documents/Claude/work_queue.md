@@ -1,10 +1,10 @@
 # Work queue: PlannerTools   (updated 2026-12-26)
-Next IDs: Q008 · S001 · W013 · D012 · T002 · B004 · L001 · R001
+Next IDs: Q009 · S001 · W014 · D012 · T002 · B004 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
 *Two to five goals: what will be true, for whom, and what shows it is reached. Every card names one. Claude drafts them marked (draft); the user confirms.*
-- **G1 Any grid-free planner can use the five shared helper functions without installing BoundedAStar.** Done when: a first release holds all five as `fcn_PlannerTools_...`, and one planner repo lists PlannerTools in its `dependencies.json` and runs on it.
+- **G1 Any grid-free planner can use the five shared helper functions without installing BoundedAStar.** Done when: a release holds all five as `fcn_PlannerTools_...`, and that release installs from a `dependencies.json` into an empty folder, where all five run. (Reworded 2026-12-26: a goal is checked inside this repo, L001.)
 - **G2 Each helper's answers are checked by automated tests that run without BoundedAStar.** Done when: the full test suite passes on a computer where BoundedAStar is not on the MATLAB path.
 - **G3 A new reader finds only PlannerTools here, with none of Templates' example content.** Done when: every file in the setup report's "Left over from Templates" list is renamed, rewritten or removed.
 
@@ -15,25 +15,10 @@ Next IDs: Q008 · S001 · W013 · D012 · T002 · B004 · L001 · R001
 - **The release check**: a section of the main demo script that installs DebugTools and runs its checks on the whole repo.
 
 ## Priorities
-*As of: 2026-12-26 01:17*
+*As of: 2026-12-26 01:41*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The demo is finished, no longer a draft
-*The demo runs and is tested hidden. Sean has not seen it on screen, and three files call it a draft.*
-- **Status:** Now
-- **Goal:** G1
-- **What:** Sean watches script_demo_PlannerTools_findWayThrough and judges its pace, colors and words. Claude changes what Sean names, then takes the word "draft" out of the demo, its explanation file and CLAUDE.md.
-- **Why:** It is the first thing a new user sees, and only a person can judge how it looks.
-- **Then:** The change goes into the next release.
-- **Next by:** Sean
-- **Next:** Do test step T001, below.
-- **Sean's part:** Light: watch one demo of about 20 s
-- **Duration:** not estimated
-- **Can start:** now
-- **As of:** 2026-12-26 01:17
-- **ID:** W009
-
-### #2 The tolerance count has a test for its third flaw, and a known speed
+### #1 The tolerance count has a test for its third flaw, and a known speed
 *Three flaws were found with random maps and fixed. Two have a hand-worked test. The third, two seams joined into one around a turn, was only checked with the random maps.*
 - **Status:** Now
 - **Goal:** G2
@@ -49,49 +34,30 @@ Next IDs: Q008 · S001 · W013 · D012 · T002 · B004 · L001 · R001
 - **As of:** 2026-12-26 01:17
 - **ID:** W010
 
-### #3 One planner repo runs on PlannerTools
-*PlannerTools_2026_12_26 is released, and the receipt to the Kit says Done. BoundedAStar still calls its own copies.*
-- **Status:** Blocked
+### #2 The published release installs, and its five functions run
+*The release is out. The dependencies.json entry that README.md gives to users has never been tried.*
+- **Status:** Now
 - **Goal:** G1
-- **What:** BoundedAStar (or another planner repo) lists PlannerTools in its dependencies.json, calls these functions, and passes its own tests.
-- **Why:** It is the last part of goal G1. It also tries the functions on MapGen's maps, which the comparison during the move did not use.
-- **Then:** BoundedAStar can take its own copies out. Bugs it finds come back here as requests.
-- **Next by:** BoundedAStar
-- **Next:** Move to the release, by README.md, "Moving from BoundedAStar".
-- **Sean's part:** Light: the work and its merge are in BoundedAStar's own session
+- **What:** In an empty scratch folder, install the release with the lab's installer from that entry, then call each of the five functions once, with only the installed copy on the MATLAB path.
+- **Why:** It is the last check of goal G1. If the entry or the release is wrong, every user meets it first.
+- **Then:** Passes: the card and G1 close. Fails: a B-item here.
+- **Next by:** Sean
+- **Next:** Answer Q008, the download.
+- **Sean's part:** Light: one yes or no
 - **Duration:** not estimated
-- **Can start:** now, in that repo
-- **Waits on:** BoundedAStar's session, told by the Kit
-- **As of:** 2026-12-26 01:17
+- **Can start:** after the answer
+- **As of:** 2026-12-26 01:41
 - **ID:** W011
-
-### #4 The demo helpers have one home
-*demoPanels, demoMenu and demoIcon are copies from Templates, renamed. This is the only real item in the code's TO-DO sections.*
-- **Status:** Someday
-- **Goal:** G1
-- **What:** If the helpers become a repo of their own, use it here in place of the copies.
-- **Why:** Each fix to a helper must now be copied into every repo by hand.
-- **Next by:** Templates
-- **Next:** Decide there whether the helpers get their own repo.
-- **Sean's part:** Light: that decision, in Templates
-- **Duration:** not estimated
-- **Can start:** someday
-- **As of:** 2026-12-26 01:17
-- **ID:** W012
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- (none)
+- **Q008** May Claude download two releases into a scratch folder, to check that PlannerTools installs (W011)? They are PlannerTools_2026_12_26 and the newest DebugTools (10.8 MB unpacked), which the installer always fetches first. Both come from the lab's GitHub; the folder is Claude's own, outside every repo. (A) Yes: the check runs, and G1 can close. (B) No: W011 and G1 close on the release alone, with the install noted as not tried.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T001** (W009) Watch the demo and judge what code cannot. In MATLAB, from the repo's folder: `close all; clear functions; clc; script_demo_PlannerTools`, then click demo 1.
-  - (A) The pace: long enough to read each panel, not too long.
-  - (B) Panel 4: the distance texts are easy to read, and do not get in each other's way.
-  - (C) Panel 6: the many green lines of sight help, or are too much.
-  - (D) The words are clear to a new student.
+- (none)
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -99,7 +65,7 @@ Next IDs: Q008 · S001 · W013 · D012 · T002 · B004 · L001 · R001
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- 
+- **L001** (Sean, 2026-12-26 01:41) "do not put other repo's work onto work items in this repo. That type of work listing very quickly creates circular logic problems that are very frustrating for Sean to break, where repo A won't close because of repo B, which won't close because of repo C, which won't close because of repo A, etc. Goal G1 should not require another repo's test to verify it's own completion. Goal items need to be self-contained to the repo that they belong to." → proposed layer: global, and skills session-handoff and change-requests. Shared with the Kit (REQ_PlannerTools_W013).
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
@@ -109,6 +75,9 @@ Next IDs: Q008 · S001 · W013 · D012 · T002 · B004 · L001 · R001
 - **How the move was checked (W001):** each function against BoundedAStar's original (main, dea1b3f), in fast mode, by position and by name: 2,072 cases, most of them random, and the saved 526-point graph. All the same before the bug fixes. The maps that MapGen makes for BoundedAStar's own tests were not used, as MapGen is not in this repo's approved folders.
 
 ## Finished (newest first)
+- 2026-12-26 W013 Sean's rule on self-contained goals and cards (L001) sent to the Kit as REQ_PlannerTools_W013. Closed on sending: nothing here waits for an answer.
+- 2026-12-26 W012 Withdrawn: a home for the demo helpers is Templates' own work (L001).
+- 2026-12-26 W009 The demo is no longer a draft. T001 passed: "Sean reviewed demo and it passes" (Sean, 01:41).
 - 2026-12-26 W007 First release published: PlannerTools_2026_12_26 (main at b7831a5). Receipt for REQ__Kit_W118 says Done.
 - 2026-12-26 W008 countObstaclesInPath takes a tolerance: going along an edge counts as around, and seams are counted apart (D010, D011). The rule: Documents/Documentation_PlannerTools_seamCount.md.
 - 2026-12-25 W005 Nothing here still describes Templates: 7 files renamed, 3 rewritten, 29 removed (`dependencies.json` stays `[]`).

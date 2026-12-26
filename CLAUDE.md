@@ -33,7 +33,7 @@ Helper functions that two or more grid-free path planners share, so that a plann
 - Under `matlab -batch` the menu is skipped, unless `MATLABFLAG_PLANNERTOOLS_DEMO_MENU_RESPONSES` holds the answers, such as `1|q`. (from script_demo_PlannerTools.m:182-184)
 
 ## Layout (only what differs from the profile's standard)
-- `DemoScripts/`: one demo, a draft, run from the demo script's menu. (from script_demo_PlannerTools.m:172)
+- `DemoScripts/`: one demo, run from the demo script's menu. (from script_demo_PlannerTools.m:172)
 - `Functions/`: the five planner functions, and the three functions behind the demos, copied from Templates: `demoPanels`, `demoMenu`, `demoIcon`. Each has its test beside it. (from the folder)
 - `Data/`: only its README. `Utilities/` (git-ignored) exists only where the release check has run: `dependencies.json` is `[]`, so the demo installs nothing. (from the folder; script_demo_PlannerTools.m:343)
 
