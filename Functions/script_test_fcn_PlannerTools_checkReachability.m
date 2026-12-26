@@ -22,7 +22,6 @@
 % - Tests the optional inputs given by position, by name, and both ways
 % - Added BUG cases 90002 and 90003 for bugs B002 and B003, and checks of
 %   % numSteps
-
 % - Every section makes its own inputs, so it can be run by itself, as
 %   % DebugTools' release check does
 

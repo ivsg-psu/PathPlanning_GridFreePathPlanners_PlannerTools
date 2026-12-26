@@ -15,7 +15,6 @@
 % - Moved here with its function. The map is made in this script, so no
 %   % library is needed, and the answers are worked out by hand
 % - Tests the optional input given by position, by name, and both ways
-
 % - Every section makes its own inputs, so it can be run by itself, as
 %   % DebugTools' release check does
 

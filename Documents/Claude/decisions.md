@@ -60,3 +60,15 @@ Affects: W007.
 "Yes, DebugTools only": the installer may download DebugTools; if DebugTools needed other libraries, Claude stops and asks again.  ← Q006. Confirms D008.
 Why: this repo's rules ask for a download's yes in this chat.
 Affects: W007. Downloaded: DebugTools_2026_12_24, which needs no other library.
+
+## D010 · 2026-12-25 about 23:15 and 23:42 ET · Sean Brennan, relayed by the Kit in Sean's words
+countObstaclesInPath gets an edge tolerance and a third count, "on a seam", before the first release.  ← Q005 B
+About 23:15, on counting an edge as around: "B, assuming a user can specify a small distance away from an edge - like a tolerance, say 0.01 meters - to emphasize that the path is adjacent to but not on obstacle." On why edges counted as through: "where two objects are joined along a common edge - there's no "gap" wherein one can move away from an edge in one direction and be clear of an obstacle ... there may be a need for a third type of classification ... "on a seam"."
+23:42, on when: "let's fix this now ... rather than releasing with known issues."
+Why: see the quotes.
+Affects: W008; Documents/Documentation_PlannerTools_seamCount.md, which holds the rule.
+
+## D011 · 2026-12-25 between 23:45 and 23:59 ET · Sean Brennan (clicked in this repo's chat)
+"Every narrow spot" is on a seam: also where the path goes between two obstacles nearer than the tolerance to each other, one on its left and one on its right, whichever way it runs.  ← Q007 A
+Why: a path along the edges of two squares that touch at a corner goes through a gap of zero width, though one side is free at every place.
+Affects: W008; the design file, section 2.

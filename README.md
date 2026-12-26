@@ -110,7 +110,7 @@ The following are the top level directories within the repository:
 <ul>
  <li>/DemoScripts folder: The demo script that shows the functions at work, as panels a reader can step through; the main demo script's menu runs it.</li>
  <li>/Data folder: Holds no data yet; see README_DATA.md there.</li>
- <li>/Documents folder: The explanation of the demo, and the project's records.</li>
+ <li>/Documents folder: The explanation of the demo, the design of the seam count, and the project's records.</li>
  <li>/Functions folder: All functions of the library, each named fcn_PlannerTools_&lt;name&gt; and each with a test script named script_test_fcn_PlannerTools_&lt;name&gt;.</li>
  <li>/Images folder: The images this README and the documents in /Documents use. Rules: Images/README_IMAGES.md.</li>
  <li>/Installer folder: The lab's standard installer, a verbatim copy from DebugTools. It is not used while this repo needs no library; the release check uses it.</li>
@@ -167,11 +167,15 @@ From a visibility graph, finds whether a finish can be reached from the start, i
 
 #### fcn_PlannerTools_countObstaclesInPath
 
-Counts the obstacles a path goes around and those it goes through, for paths that turn only at the corners of obstacles. Going along one edge, from corner to corner, counts as going through.
+Counts the obstacles a path goes around and those it goes through. With a tolerance, it looks at where the path runs. Going along an edge counts as around when there is room to move away from it. It also counts the seams: stretches where the path is not inside an obstacle but has no room on either side.
+
+![Three paths. Along the edge of one obstacle: around 1. Along the edge that two obstacles share: on a seam 1. Across the inside of an obstacle: through 1](Images/seamCount_classes.png)
 
 ```matlab
-[numAround, numThrough] = fcn_PlannerTools_countObstaclesInPath(path, FigNum=1);
+[numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=polytopes, Tolerance=0.01, FigNum=1);
 ```
+
+Without a tolerance, it compares only the obstacle numbers of the path's points, as BoundedAStar's function did. Then going along an edge, from corner to corner, counts as through. The rule, its limit, and examples: Documents/Documentation_PlannerTools_seamCount.md.
 
 #### Helpers for the demo
 
@@ -249,6 +253,8 @@ Inputs and outputs keep their order, so only the name in a call needs to change.
 * **checkReachability, numSteps**, in nearly every call: it is now the fewest steps from the start to a finish, or Inf if there is no way. It was always the number of points in the graph.
 * **checkReachability, flagsIsReachable and rgraphTotal**, only in some large graphs: points that can be reached are no longer given as not reachable.
 
+One function can do more than before: **countObstaclesInPath** takes the obstacles and a tolerance, and has a third output, numOnSeam. Calls without a tolerance give the same counts as before, so older counts still match.
+
 <a href="#pathplanning_gridfreepathplanners_plannertools">Back to top</a>
 
 ***
@@ -265,7 +271,28 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 Releases are listed newest first. Each release's full notes are cut from the demo script's revision history at release time.
 
-(No release yet. The first one is being prepared; its changes are in the revision history of script_demo_PlannerTools.m.)
+### PlannerTools_2026_12_26
+
+The first release: five small functions that grid-free path planners share, in a library of their own.
+
+* **fcn_PlannerTools_polytopesNearLine** finds the obstacles that a straight line may touch.
+* **fcn_PlannerTools_calculatePointToLineDistSquared** gives the squared distance from points to a line, and the side each point is on.
+* **fcn_PlannerTools_linePolytopeIntersections** gives the points where lines cross the edges of obstacles.
+* **fcn_PlannerTools_checkReachability** says whether a finish can be reached from a start, and in how many steps at the fewest.
+* **fcn_PlannerTools_countObstaclesInPath** counts the obstacles a path goes around and through. New: with a tolerance, going along an edge counts as around, and the seams (no room on either side) are counted apart.
+* **No other library is needed.** The input checks, plots and tests use only MATLAB's own functions.
+* **Optional inputs work both ways:** by position, as in BoundedAStar, or by name, such as FigNum=1.
+* **A demo** (a draft) shows all five at work: run script_demo_PlannerTools.
+
+Fixed, compared with the BoundedAStar versions of the functions (see <a href="#moving-from-boundedastar">Moving from BoundedAStar</a>):
+
+* linePolytopeIntersections gave a line extra, wrong points when one call held several lines.
+* checkReachability always gave the number of points in the graph as the number of steps.
+* checkReachability could say that a point cannot be reached when it can, in some large graphs. It is also much faster now.
+
+What may break: code that relied on numSteps being the number of points in the graph; code that turns input checks off must use the new flag names, MATLABFLAG_PLANNERTOOLS_....
+
+File versions: IVSG template release v1.10.
 
 <a href="#pathplanning_gridfreepathplanners_plannertools">Back to top</a>
 

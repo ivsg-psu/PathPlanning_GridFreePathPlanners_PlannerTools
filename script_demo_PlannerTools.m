@@ -24,20 +24,10 @@
 % full below. At release time, CUT its entry (not copy) into README.md,
 % "Release notes", and leave one line here in its place.
 %
-% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - First release in progress, made from the IVSG template v1.10
-% - Five functions moved here from BoundedAStar, each with its tests:
-%   % * fcn_PlannerTools_checkReachability
-%   % * fcn_PlannerTools_calculatePointToLineDistSquared
-%   % * fcn_PlannerTools_polytopesNearLine
-%   % * fcn_PlannerTools_countObstaclesInPath
-%   % * fcn_PlannerTools_linePolytopeIntersections (it was
-%   %   % fcn_Visibility_linePolytopeIntersections)
-% - Their optional inputs work by position, as before, and by name
-% - They need no other library
-% - Fixed bugs B001 to B003, found in the move (see each function's
-%   % revision history)
-% - One demo, script_demo_PlannerTools_findWayThrough (a draft)
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - First release, made from the IVSG template v1.10: five functions moved
+%   % here from BoundedAStar. See README.md, "Release notes", release
+%   % PlannerTools_2026_12_26
 
 % TO-DO:
 %

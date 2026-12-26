@@ -19,7 +19,6 @@
 %   % worked out by hand
 % - Tests the optional inputs given by position, by name, and both ways
 % - Added BUG case 90001 for bug B001
-
 % - Every section makes its own inputs, so it can be run by itself, as
 %   % DebugTools' release check does
 

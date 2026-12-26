@@ -23,7 +23,7 @@ demoStartPanel = 4; script_demo_PlannerTools_findWayThrough
 | 4 of 7 | The distance from each center to the line, and each circle's radius | Near means that the distance is less than the radius | `fcn_PlannerTools_calculatePointToLineDistSquared` |
 | 5 of 7 | The six points where the line crosses the obstacles' edges | Each of the three obstacles is entered once and left once | `fcn_PlannerTools_linePolytopeIntersections` |
 | 6 of 7 | The lines of sight between corners | The finish can be reached, in 3 steps at the fewest | `fcn_PlannerTools_checkReachability` |
-| 7 of 7 | The summary: one way with 3 steps | It goes along the top edge of an obstacle, which is counted as "through" it | `fcn_PlannerTools_countObstaclesInPath` |
+| 7 of 7 | The summary: one way with 3 steps | It goes along the top edge of an obstacle. There is room above that edge, so it counts as around | `fcn_PlannerTools_countObstaclesInPath` |
 
 ## The idea
 
@@ -32,7 +32,7 @@ A planner without a grid moves from corner to corner of the obstacles. First it 
 ```
 closePolytopes = fcn_PlannerTools_polytopesNearLine(start, finish, polytopes);
 [flagIsReachable, numSteps] = fcn_PlannerTools_checkReachability(vgraph, start(3), finish(3));
-[numAround, numThrough] = fcn_PlannerTools_countObstaclesInPath(wayPoints);
+[numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInPath(wayPoints, Polytopes=polytopes, Tolerance=0.01);
 ```
 
 The demo makes the visibility graph with a short function of its own. A real planner gets it from the VGraph library. The way in panel 7 is one with the fewest steps, which need not be the shortest one.
@@ -44,6 +44,7 @@ The demo makes the visibility graph with a short function of its own. A real pla
 ## Try this
 
 - Move the finish to `[10 5.5]` (the second row of `allPoints`): which obstacles are near the line now?
+- Leave out `Polytopes` and `Tolerance` in the last call: the way is then counted by the obstacle numbers alone, and the edge counts as through.
 - Make the middle obstacle larger (its radius is the third number of the second row of `centersAndRadii`), and watch the number of steps.
 
 ## Where it is tested

@@ -1,5 +1,5 @@
-# Work queue: PlannerTools   (updated 2026-12-25)
-Next IDs: Q007 · S001 · W009 · D010 · T001 · B004 · L001 · R001
+# Work queue: PlannerTools   (updated 2026-12-26)
+Next IDs: Q008 · S001 · W009 · D012 · T001 · B004 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,14 +15,14 @@ Next IDs: Q007 · S001 · W009 · D010 · T001 · B004 · L001 · R001
 - **The release check**: a section of the main demo script that installs DebugTools and runs its checks on the whole repo.
 
 ## Priorities
-*As of: 2026-12-25 23:40*
+*As of: 2026-12-26 00:29*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 Planner repos can install PlannerTools from a first release
 *The five functions, their tests, a draft demo and the README are done on the branch claude/2026-12-25-kit-add, and DebugTools' release check passes there. Nothing is on main yet.*
 - **Status:** Now
 - **Goal:** G1
-- **What:** Merge the branch, then publish the first release. The merge message and draft release notes are in Claude's last message, and in the project's commits folder.
+- **What:** Merge the branch, then publish the release PlannerTools_2026_12_26. The merge message and the release notes are in Claude's last message, and in the project's commits folder.
 - **Why:** The lab's installer downloads releases, so no planner can depend on PlannerTools before there is one.
 - **Then:** The Kit tells BoundedAStar, which can then switch to these functions. README.md, "Moving from BoundedAStar", says which answers change.
 - **Next by:** Sean
@@ -30,31 +30,14 @@ Next IDs: Q007 · S001 · W009 · D010 · T001 · B004 · L001 · R001
 - **Sean's part:** Light: one merge, one release on GitHub
 - **Duration:** not estimated
 - **Can start:** now
-- **As of:** 2026-12-25 23:40
+- **As of:** 2026-12-26 00:29
 - **ID:** W007
-
-### #2 "Around" and "through" mean what a reader expects in countObstaclesInPath
-*Found while writing the demo. The behavior was kept as it was in BoundedAStar, and is described in the help.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Going along one edge of an obstacle, from corner to corner, counts as going through it. A start point given twice counts as one "around".
-- **Why:** The shortest ways often follow an edge, so they are counted as going through obstacles they never enter.
-- **How:** Do not change the function yet. Sean is considering a tolerance (a small distance off the edge), and a third class for seams, where two obstacles share an edge and there is no free side (relayed by the Kit).
-- **Then:** If Sean wants it changed: a test, the change, and a note for BoundedAStar.
-- **Next by:** Sean
-- **Next:** Settle Q005 in the Kit's chat.
-- **Sean's part:** Light: one answer
-- **Duration:** not estimated
-- **Can start:** after the answer
-- **Waits on:** Q005, being discussed in the Kit's chat
-- **As of:** 2026-12-25 23:40
-- **ID:** W008
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q005** In countObstaclesInPath, should going along an obstacle's edge, from one corner to the next, count as going "through" it? (A) Keep it as it is, as in BoundedAStar: the help and the demo say so, and studies made with it still compare. (B) Count it as "around": needs the obstacles as a new input, and changes the counts of older studies.
+- (none)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -76,6 +59,7 @@ Next IDs: Q007 · S001 · W009 · D010 · T001 · B004 · L001 · R001
 - **How the move was checked (W001):** each function against BoundedAStar's original (main, dea1b3f), in fast mode, by position and by name: 2,072 cases, most of them random, and the saved 526-point graph. All the same before the bug fixes. The maps that MapGen makes for BoundedAStar's own tests were not used, as MapGen is not in this repo's approved folders.
 
 ## Finished (newest first)
+- 2026-12-26 W008 countObstaclesInPath takes a tolerance: going along an edge counts as around, and seams are counted apart (D010, D011). The rule: Documents/Documentation_PlannerTools_seamCount.md.
 - 2026-12-25 W005 Nothing here still describes Templates: 7 files renamed, 3 rewritten, 29 removed (`dependencies.json` stays `[]`).
 - 2026-12-25 W006 The help text of the five functions matches what they do (f63dc63).
 - 2026-12-25 W004 The five functions' tests need no other library (f63dc63).
