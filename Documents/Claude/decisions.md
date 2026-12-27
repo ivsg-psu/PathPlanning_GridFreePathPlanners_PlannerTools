@@ -95,3 +95,13 @@ Affects: W014; countObstaclesInPath, which gives where the seams are (a fourth o
 The layout is Claude's, after the Kit's reading of "segment": the path is cut wherever it goes into or out of a polytope, or onto or off a seam. The sixth output, segments, has a row [from to numPolytopes isOnSeam] for each piece.
 Why: overlaps count once in the distances, so a caller needs another way to see them.
 Affects: W014.
+
+## D016 · 2026-12-26 22:32 ET · Sean Brennan, relayed by the Kit in Sean's words
+"This interpretation was exactly right": on "per segment" in D015, the path is cut wherever it enters or leaves an obstacle, one row per piece, with where it starts, where it ends, and how many obstacles cover it.
+Why: confirms the Kit's reading, which was built.
+Affects: W014; no change.
+
+## D017 · 2026-12-26 23:02 ET · Sean Brennan, relayed by the Kit in Sean's words
+On the demo (T002): "* Avoid dotted lines in demos * Add km as units on x and y (see next bullet on why) * Reword 2nd title because the 6.1 without units threw off Sean's comprehension: "Going straight hits 3 obstacles: 6.1km distance inside, 3.9km outside. If in-obstacle distance weighting factor is 1.5x, then the total distance cost in 10km travel becomes 13.1km weighted" Add a 3rd line if needed."
+Why: see the quote. The km belong to the demo's example map only; the functions stay free of units (D007).
+Affects: W014, T002b; DemoScripts/script_demo_PlannerTools_findWayThrough.m, its explanation, and the image of its last panel.

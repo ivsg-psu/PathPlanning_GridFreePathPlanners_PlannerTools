@@ -1,5 +1,5 @@
 # Work queue: PlannerTools   (updated 2026-12-26)
-Next IDs: Q011 · S001 · W015 · D016 · T003 · B008 · L002 · R001
+Next IDs: Q011 · S001 · W015 · D018 · T003 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q011 · S001 · W015 · D016 · T003 · B008 · L002 · R001
 - **The release check**: a section of the main demo script that installs DebugTools and runs its checks on the whole repo.
 
 ## Priorities
-*As of: 2026-12-26 22:42*
+*As of: 2026-12-26 23:09*
 *One card per topic, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name or Claude. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The straight planner is in a PlannerTools release
@@ -28,14 +28,14 @@ Next IDs: Q011 · S001 · W015 · D016 · T003 · B008 · L002 · R001
 - **How:** the merge message and the release notes are in the request that Claude posted.
 - **Then:** Claude checks the release and adds the Done line to the receipt for the request.
 - **Next by:** Sean
-- **Next:** look at demo panel 5 (T002), then merge.
+- **Next:** look at the changed demo (T002b), then merge.
 - **Sean's part:** Light: one look, one merge, one release.
 - **Duration:** Claude 5 min, Sean 10 min
 - **Can start:** now
 - **Waits on:** Sean's merge and release
-- **As of:** 2026-12-26 22:42
+- **As of:** 2026-12-26 23:09
 - **W-items:**
-  - T002 (Sean, light): the new second line of text in demo panel 5 reads well
+  - T002b (Sean, light): the demo reads well after Sean's three changes (D017)
   - W014 (Sean, light): the straight planner is released here as fcn_PlannerTools_planStraightPath; next: Sean merges and releases
 
 ## Waiting on the user
@@ -46,12 +46,13 @@ Next IDs: Q011 · S001 · W015 · D016 · T003 · B008 · L002 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T002 Does panel 5 of the demo read well with its new second line?** The line says how much of the straight way is inside obstacles, and what going straight would cost.
+- **T002b Does the demo read well after Sean's three changes?** All lines are solid, lengths are in km, and panel 5 has Sean's wording on its second and third lines (D017).
   1. In MATLAB, with this repo's folder as the current folder and the branch claude/2026-12-26-straight-path checked out, run: `addpath(fullfile(pwd,'Functions'),fullfile(pwd,'DemoScripts')); demoStartPanel = 5; script_demo_PlannerTools_findWayThrough`
-  2. Judge: is the second line easy to read and to understand? Does it help, or is it too much for one panel?
-  3. Press q to close.
+  2. Judge panel 5: is the text now easy to understand?
+  3. Go back with the left arrow key to panels 4, 3 and 2, and judge: are the solid lines easy to tell apart? Are the labels in panel 4 easy to read?
+  4. Press q to close.
 
-  Why Sean: the look of the demo's window cannot be captured in a hidden run. Its numbers are checked by code.
+  Why Sean: reading and telling lines apart is for a person. Code checked the numbers, the line styles and the axis labels.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*

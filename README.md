@@ -310,7 +310,7 @@ A sixth function: the straight planner, which goes straight through every obstac
 
 * **fcn_PlannerTools_planStraightPath** gives the cost of the straight path, its length inside and outside obstacles, and how many obstacles it goes through. It came from BoundedAStar, where it is fcn_BoundedAStar_straightPlanner. New here: with a tolerance, it counts the seams that the path runs on; and it gives the path cut into segments, with how many obstacles each segment is inside of, so a caller can see where obstacles overlap.
 * **fcn_PlannerTools_countObstaclesInPath** has a fourth output, seamRanges: where on the path each seam begins and ends.
-* **The demo** uses planStraightPath: panel 5 says how much of the straight line is inside obstacles.
+* **The demo** uses planStraightPath: panel 5 says how much of the straight line is inside obstacles, and what going straight would cost. The demo's lengths are now in km, and its lines are solid.
 
 Fixed:
 

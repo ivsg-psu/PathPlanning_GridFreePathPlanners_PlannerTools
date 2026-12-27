@@ -35,9 +35,11 @@
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - No longer a draft: reviewed and passed by Sean Brennan. No change to the
 %   % code
-% - Panel 5 has a second line of text: how much of the straight line is
-%   % inside obstacles, from fcn_PlannerTools_planStraightPath. The
-%   % obstacles have a cost for it. The drawings are as before
+% - Panel 5 says how much of the straight line is inside obstacles, and what
+%   % going straight would cost, from fcn_PlannerTools_planStraightPath. The
+%   % obstacles have a cost for it
+% - After Sean Brennan's review (T002): lengths are in km, on the axes and in
+%   % the text; all lines are solid; panel 5's text is reworded
 
 % TO-DO:
 %
@@ -73,7 +75,9 @@ else
 end
 
 %% The work: every result the panels show, computed first
-% The obstacles: six-sided polytopes, each from its center and radius
+% The obstacles: six-sided polytopes, each from its center and radius, in km.
+% The km are this example's choice: the functions take any units, as long as
+% all inputs of a call agree
 centersAndRadii = [2.3 2.2 1.5; 5 3.9 1.6; 7.9 2.4 1.3; 1.4 5.6 0.7; 5.2 0.8 0.7; 8.4 5.5 0.7];
 polytopes = fcn_INTERNAL_makePolytopes(centersAndRadii);
 
@@ -134,15 +138,18 @@ drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sce
 panels = [ ...
 	fcn_INTERNAL_makePanel({'Panel 1 (goal): get from the start to the finish without going through an obstacle'}, ...
 	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): %.0f obstacles. Which of them are in the way of the straight line?', length(polytopes))}, ...
+	fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): %.0f obstacles. Which of them are in the way of the straight line?', length(polytopes)); ...
+	'Lengths are in km. That is the choice of this example: the functions take any units.'}, ...
 	1, secondsPerStep, drawStage(2)); ...
 	fcn_INTERNAL_makePanel({sprintf('Panel 3: %.0f obstacles are near the line: the circles around them reach it', length(closePolytopes))}, ...
 	1, secondsPerStep, drawStage(3)); ...
 	fcn_INTERNAL_makePanel({'Panel 4: why those: the distance from each center to the line, against the circle''s radius'}, ...
 	1, secondsPerStep, drawStage(4)); ...
 	fcn_INTERNAL_makePanel({sprintf('Panel 5: the line crosses their edges at %.0f points, so going straight is blocked', numIntersections); ...
-	sprintf('Going straight: %.1f inside %.0f obstacles, %.1f outside. If crossing them cost 50%% more: %.1f in all.', ...
-	straightInside, numStraightThrough, straightOutside, straightCost)}, ...
+	sprintf('Going straight hits %.0f obstacles: %.1f km distance inside, %.1f km outside.', ...
+	numStraightThrough, straightInside, straightOutside); ...
+	sprintf('If in-obstacle distance weighting factor is %.1fx, then the total distance cost in %.0f km travel becomes %.1f km weighted.', ...
+	1+polytopes(1).cost, straightInside+straightOutside, straightCost)}, ...
 	1, secondsPerStep, drawStage(5)); ...
 	fcn_INTERNAL_makePanel({sprintf('Panel 6: lines of sight between corners. By these, the finish %s be reached, in %.0f steps at the fewest', ...
 	fcn_INTERNAL_pickText(flagIsReachable,'can','cannot'), numSteps)}, 1, secondsPerStep, drawStage(6)); ...
@@ -198,8 +205,8 @@ grid(demoAxes,'on');
 axis(demoAxes,'equal');
 xlim(demoAxes,[-0.5 11.5]);
 ylim(demoAxes,[-0.2 6.8]);
-xlabel(demoAxes,'x');
-ylabel(demoAxes,'y');
+xlabel(demoAxes,'x (km)');
+ylabel(demoAxes,'y (km)');
 start = sceneData.AllPoints(1,1:2);
 finish = sceneData.AllPoints(2,1:2);
 
@@ -229,12 +236,12 @@ if stage == 3 || stage == 4
 		thisPolytope = sceneData.Polytopes(ith_poly);
 		circleLines = [circleLines; thisPolytope.mean + thisPolytope.max_radius*[cos(angles) sin(angles)]; nan(1,2)]; %#ok<AGROW>
 	end
-	plot(demoAxes, circleLines(:,1), circleLines(:,2), 'k:', 'DisplayName', 'Circles around them');
+	plot(demoAxes, circleLines(:,1), circleLines(:,2), '-', 'Color', [0.6 0.2 0.7], 'DisplayName', 'Circles around them');
 end
 
 % Stage 2: the straight line
 if stage >= 2 && stage <= 5
-	plot(demoAxes, [start(1) finish(1)], [start(2) finish(2)], 'k--', 'LineWidth', 1.5, 'DisplayName', 'Straight line');
+	plot(demoAxes, [start(1) finish(1)], [start(2) finish(2)], 'k-', 'LineWidth', 2, 'DisplayName', 'Straight line');
 end
 
 % Stage 4: the distances from the centers to the line
@@ -246,7 +253,7 @@ if stage == 4
 			set(lineHandle,'HandleVisibility','off'); % one entry in the legend is enough
 		end
 		text(demoAxes, center(1)+1.05*sceneData.Polytopes(ith_poly).max_radius, center(2), ...
-			sprintf('%.1f, radius %.1f', sceneData.Distances(ith_poly), sceneData.Polytopes(ith_poly).max_radius));
+			sprintf('%.1f km,\nradius %.1f km',sceneData.Distances(ith_poly), sceneData.Polytopes(ith_poly).max_radius));
 	end
 end
 
