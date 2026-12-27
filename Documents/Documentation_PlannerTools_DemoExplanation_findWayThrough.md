@@ -1,6 +1,6 @@
 # Demo: find a way from start to finish between obstacles
 
-*Script `DemoScripts/script_demo_PlannerTools_findWayThrough.m`; it uses each of the repo's five planner functions once. Menu option 1 of `script_demo_PlannerTools`.*
+*Script `DemoScripts/script_demo_PlannerTools_findWayThrough.m`; it uses each of the repo's six planner functions once. Menu option 1 of `script_demo_PlannerTools`.*
 
 ## How to run it
 
@@ -21,7 +21,7 @@ demoStartPanel = 4; script_demo_PlannerTools_findWayThrough
 | 2 of 7 | The setup: six obstacles and the straight line | | |
 | 3 of 7 | The three obstacles near the line, in orange | The circle around an obstacle decides, not its corners | `fcn_PlannerTools_polytopesNearLine` |
 | 4 of 7 | The distance from each center to the line, and each circle's radius | Near means that the distance is less than the radius | `fcn_PlannerTools_calculatePointToLineDistSquared` |
-| 5 of 7 | The six points where the line crosses the obstacles' edges | Each of the three obstacles is entered once and left once | `fcn_PlannerTools_linePolytopeIntersections` |
+| 5 of 7 | The six points where the line crosses the obstacles' edges | Each of the three obstacles is entered once and left once. The text says how much of the line is inside them, and what going straight would cost | `fcn_PlannerTools_linePolytopeIntersections`, `fcn_PlannerTools_planStraightPath` |
 | 6 of 7 | The lines of sight between corners | The finish can be reached, in 3 steps at the fewest | `fcn_PlannerTools_checkReachability` |
 | 7 of 7 | The summary: one way with 3 steps | It goes along the top edge of an obstacle. There is room above that edge, so it counts as around | `fcn_PlannerTools_countObstaclesInPath` |
 

@@ -77,3 +77,8 @@ Affects: W008; the design file, section 2.
 "Yes, try the install": Claude may download PlannerTools_2026_12_26 and the newest DebugTools into a scratch folder, to check that the release installs.  ← Q008 A
 Why: it is the last check of goal G1.
 Affects: W011. Downloaded: those two releases and nothing else.
+
+## D013 · 2026-12-26 21:52 ET · Sean Brennan, relayed by the Kit in Sean's words
+"Q353: start both": PlannerTools takes BoundedAStar's straight planner, with its test, and prepares a release. (Q353 is the Kit's question; the other half is VGraph's.)
+Why: not given. It confirms the move that BoundedAStar's request asks to be confirmed; it approves no merge, release or download.
+Affects: W014. The name fcn_PlannerTools_planStraightPath is the request's proposal.

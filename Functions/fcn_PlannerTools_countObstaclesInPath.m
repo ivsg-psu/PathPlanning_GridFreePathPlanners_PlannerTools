@@ -49,7 +49,8 @@ function [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInP
 %      Polytopes: the obstacles, a structure array with the fields xv and
 %      yv: 1 x V vectors of the corners' x- and y-coordinates, in order
 %      around the shape. Needed with a tolerance; without one, only drawn.
-%      Each must be convex: no corner may point inward.
+%      Each must be convex: no corner may point inward. A map without
+%      obstacles is an empty structure array: struct([])
 %
 %      Tolerance: how far to look to the left and to the right of the path,
 %      more than 0, in the units of the map. For example, 0.01 in a map in
@@ -126,6 +127,8 @@ function [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInP
 %   % numOnSeam: with a tolerance, going along an edge counts as around, and
 %   % stretches with no room on either side are counted apart (W008). With
 %   % no tolerance, the counts are as before
+% - Fixed bug B007: with a tolerance, a map without obstacles, struct([]),
+%   % was an error. All its counts are now 0
 
 % TO-DO:
 %
@@ -149,6 +152,12 @@ end
 figNum    = fcn_INTERNAL_mergeInput(figNum, options.FigNum, 'FigNum');
 polytopes = fcn_INTERNAL_mergeInput(polytopes, options.Polytopes, 'Polytopes');
 tolerance = fcn_INTERNAL_mergeInput(tolerance, options.Tolerance, 'Tolerance');
+
+% A map without obstacles is an empty structure array. It is not the same as
+% obstacles that were forgotten, which are [], and are an error below
+if isempty(polytopes) && (isstruct(polytopes) || isstruct(options.Polytopes))
+    polytopes = struct('xv',{},'yv',{});
+end
 
 %% Debugging and Input checks
 

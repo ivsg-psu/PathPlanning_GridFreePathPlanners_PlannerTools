@@ -21,6 +21,7 @@
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added the cases with a tolerance: around, through and on a seam
 % - Added case 20008: two seams with a turn between them stay two
+% - Added BUG case 90007: a map without obstacles
 
 % TO-DO:
 %
@@ -538,8 +539,23 @@ fprintf(1,'Average time per call (ms): normal %.3f, checks off by environment va
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
 
-%% BUG
-% (none yet)
+%% BUG case: with a tolerance, a map without obstacles was an error (B007)
+figNum = 90007;
+titleString = sprintf('BUG case: with a tolerance, a map without obstacles was an error (B007)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+path = fcn_INTERNAL_makePath([0 0; 5 0; 5 5]);
+noObstacles = struct([]);
+counts = nan(3,3);
+[counts(1,1), counts(1,2), counts(1,3)] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=noObstacles, Tolerance=0.1);
+[counts(2,1), counts(2,2), counts(2,3)] = fcn_PlannerTools_countObstaclesInPath(path, [], noObstacles, 0.1);
+[counts(3,1), counts(3,2), counts(3,3)] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=noObstacles, Tolerance=0.1, FigNum=-1);
+assert(isequal(counts,zeros(3,3)));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% Fail conditions
 if 1==0

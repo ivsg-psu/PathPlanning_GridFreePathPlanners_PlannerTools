@@ -16,9 +16,9 @@
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) No `LargeData/` folder yet.
 
 ## Purpose
-Helper functions that two or more grid-free path planners share, so that a planner can use them without installing all of BoundedAStar: `checkReachability`, `calculatePointToLineDistSquared`, `polytopesNearLine` (calls the one before it), `countObstaclesInPath` and `linePolytopeIntersections`, each named `fcn_PlannerTools_<name>`. (from README.md; D002)
+Helper functions that two or more grid-free path planners share, so that a planner can use them without installing all of BoundedAStar: `checkReachability`, `calculatePointToLineDistSquared`, `polytopesNearLine` (calls the one before it), `countObstaclesInPath`, `linePolytopeIntersections` and `planStraightPath` (also calls `polytopesNearLine`), each named `fcn_PlannerTools_<name>`. (from README.md; D002, D013)
 
-**State (2026-12-26): released as PlannerTools_2026_12_26.** The five functions were moved here from BoundedAStar, with three bugs fixed. BoundedAStar still uses its own copies.
+**State (2026-12-26): five functions released as PlannerTools_2026_12_26;** the sixth, `planStraightPath`, is ready for the next release (W014). All were moved here from BoundedAStar, with bugs fixed.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -34,7 +34,7 @@ Helper functions that two or more grid-free path planners share, so that a plann
 
 ## Layout (only what differs from the profile's standard)
 - `DemoScripts/`: one demo, run from the demo script's menu. (from script_demo_PlannerTools.m:172)
-- `Functions/`: the five planner functions, and the three functions behind the demos, copied from Templates: `demoPanels`, `demoMenu`, `demoIcon`. Each has its test beside it. (from the folder)
+- `Functions/`: the six planner functions, and the three functions behind the demos, copied from Templates: `demoPanels`, `demoMenu`, `demoIcon`. Each has its test beside it. (from the folder)
 - `Data/`: only its README. `Utilities/` (git-ignored) exists only where the release check has run: `dependencies.json` is `[]`, so the demo installs nothing. (from the folder; script_demo_PlannerTools.m:343)
 
 ## Single sources ("one list in one place")
@@ -45,12 +45,12 @@ Helper functions that two or more grid-free path planners share, so that a plann
 
 ## Conventions for this repo
 - Units: any, as long as all inputs of a call agree. (D007; README.md, "Units")
-- Calls: the five planner functions take optional inputs by position, in BoundedAStar's order, and by name; both for one input is an error; `FigNum=-1` is fast mode. The three demo helpers take names only. (D004; README.md, "Calling Convention")
+- Calls: the six planner functions take optional inputs by position, in BoundedAStar's order, and by name; both for one input is an error; `FigNum=-1` is fast mode. The three demo helpers take names only. (D004; README.md, "Calling Convention")
 - No other library: input checks and plots use MATLAB's own functions, each input error with its own ID, and tests make their own maps. (D003)
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- BoundedAStar: where the five functions came from; its planners still call their own copies. Read only from here. (from README.md, "Moving from BoundedAStar"; CLAUDE.local.md)
+- BoundedAStar: where the six functions came from; it uses this repo's releases. Read only from here. (from README.md, "Moving from BoundedAStar"; CLAUDE.local.md)
 - Templates (`ivsg-psu/Errata_MATLAB_Templates`): this repo was copied from it, at template release v1.10. Newer template versions, and the rules for demos, come from there. (from script_demo_PlannerTools.m, header)
 - VGraph: makes the inputs `vgraph`, `D` and `di` that two of the functions take. Never called from here, so that VGraph may use PlannerTools later without a loop. (from README.md, "Dependencies"; the Kit's request W118)
 
@@ -62,7 +62,7 @@ Helper functions that two or more grid-free path planners share, so that a plann
 
 ## Gotchas
 - **The IVSG BOOTSTRAP block names `Errata_MATLAB_Templates` on purpose:** it is copied verbatim. Leave the block alone. (from script_demo_PlannerTools.m:209-217)
-- **`countObstaclesInPath` counts in two ways:** with a tolerance, by where the path runs (around, through, on a seam); without one, by the obstacle numbers alone, as BoundedAStar did, where going along an edge counts as through. The rule has one home: `Documents/Documentation_PlannerTools_seamCount.md`. (D010, D011)
+- **`countObstaclesInPath` counts in two ways:** with a tolerance, by where the path runs (around, through, on a seam); without one, by the obstacle numbers alone, as BoundedAStar did, where going along an edge counts as through. `planStraightPath` follows the first way: only the inside counts. The rule has one home: `Documents/Documentation_PlannerTools_seamCount.md`. (D010, D011)
 - **Running the menu writes a file:** `Data/answersSoFar_PlannerTools_demo.mat`, git-ignored. (from script_demo_PlannerTools.m:187; fcn_PlannerTools_demoMenu.m:654)
 - **The release check changes a tracked file:** it installs DebugTools into `Utilities/` and copies the newest installer over `Installer/fcn_DebugTools_autoInstallRepos.m`. (from script_demo_PlannerTools.m:128; Installer/fcn_DebugTools_autoInstallRepos.m:919-920, :1625)
 - `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes `Utilities/`; it is switched off by `if 1==0`. (from script_demo_PlannerTools.m:101, :236)
