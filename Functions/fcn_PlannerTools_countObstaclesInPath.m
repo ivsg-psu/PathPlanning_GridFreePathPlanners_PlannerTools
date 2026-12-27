@@ -1,4 +1,4 @@
-function [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInPath(path, figNum, polytopes, tolerance, options)
+function [numAround, numThrough, numOnSeam, seamRanges] = fcn_PlannerTools_countObstaclesInPath(path, figNum, polytopes, tolerance, options)
 % fcn_PlannerTools_countObstaclesInPath
 % Counts the obstacles met along a path, with those the path goes through
 % counted apart from those it goes around.
@@ -18,7 +18,7 @@ function [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInP
 %
 % FORMAT:
 %
-%       [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInPath(...
+%       [numAround, numThrough, numOnSeam, seamRanges] = fcn_PlannerTools_countObstaclesInPath(...
 %           path, (Polytopes=polytopes), (Tolerance=tolerance), (FigNum=figNum))
 %
 %      The optional inputs can be given by name, as above, or by position,
@@ -73,6 +73,9 @@ function [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInP
 %      They are added to neither of the other two. A stretch can have no
 %      length, such as where the path slips between two touching corners.
 %
+%      seamRanges: a numOnSeam x 2 matrix, where each of these stretches is:
+%      [from to], as distances along the path from its first point
+%
 %      Without a tolerance:
 %
 %      numAround: how many obstacles the path goes around: it touches a
@@ -82,7 +85,7 @@ function [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInP
 %      a row are on the same obstacle, also when the path only follows an
 %      edge (see the note above). Such a pair counts once.
 %
-%      numOnSeam: [], as the seams are not looked at
+%      numOnSeam and seamRanges: [], as the seams are not looked at
 %
 %      The limit of the tolerance: it shows that there is room beside each
 %      place on the path. It does not show that one shifted path clears the
@@ -129,6 +132,7 @@ function [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInP
 %   % no tolerance, the counts are as before
 % - Fixed bug B007: with a tolerance, a map without obstacles, struct([]),
 %   % was an error. All its counts are now 0
+% - New fourth output, seamRanges: where the seams are
 
 % TO-DO:
 %
@@ -245,9 +249,11 @@ end
 if ~isempty(tolerance)
     % Count by where the path runs
     [numAround, numThrough, numOnSeam, stretches] = fcn_INTERNAL_countByPlace(path(:,1:2), polytopes, tolerance);
+    seamRanges = stretches.SeamRanges;
 else
     % Count by the obstacle IDs alone. The seams are not looked at
     numOnSeam = [];
+    seamRanges = [];
     numAround = 0;
     numThrough = 0;
     flagStartsThrough = false(length(obstacleIDs),1); % for the plot only
@@ -401,7 +407,7 @@ function [numAround, numThrough, numOnSeam, stretches] = fcn_INTERNAL_countByPla
 %  2. These ends cut the path into pieces. In a piece nothing changes, so
 %     each piece, and each cut between two pieces, has one class.
 %  3. Count the meetings with obstacles, and the stretches on a seam.
-% stretches is for the plot: where the cuts are, and the class of each piece
+% stretches holds where the cuts, the pieces' classes, and the seams are
 
 % Lengths below this are rounding, not real
 allCorners = [[polytopes.xv]' [polytopes.yv]'];
@@ -415,7 +421,7 @@ numPolys = length(polytopes);
 numAround = 0;
 numThrough = 0;
 numOnSeam = 0;
-stretches = struct('Cuts',0,'XY',pathXY(1,:),'Classes',1);
+stretches = struct('Cuts',0,'XY',pathXY(1,:),'Classes',1,'SeamRanges',zeros(0,2));
 if numLegs<1
     return; % one point only: it goes nowhere
 end
@@ -574,7 +580,8 @@ for ith_meeting = 1:size(meetings,1)
         numAround = numAround + 1;
     end
 end
-numOnSeam = size(fcn_INTERNAL_findRuns(classes==3),1);
+seamRuns = fcn_INTERNAL_findRuns(classes==3);
+numOnSeam = size(seamRuns,1);
 
 stretches.Cuts = cuts;
 stretches.XY = zeros(length(cuts),2);
@@ -582,6 +589,11 @@ for ith_cut = 1:length(cuts)
     stretches.XY(ith_cut,:) = fcn_INTERNAL_pointAt(cuts(ith_cut),pathXY,legStarts,forward);
 end
 stretches.Classes = classes;
+stretches.SeamRanges = zeros(numOnSeam,2);
+for ith_seam = 1:numOnSeam
+    seamCuts = [fcn_INTERNAL_cutBefore(seamRuns(ith_seam,1)) fcn_INTERNAL_cutAfter(seamRuns(ith_seam,2))];
+    stretches.SeamRanges(ith_seam,:) = cuts((seamCuts+1)/2)';
+end
 end % Ends fcn_INTERNAL_countByPlace
 
 %% fcn_INTERNAL_rangeInBand

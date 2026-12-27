@@ -82,3 +82,16 @@ Affects: W011. Downloaded: those two releases and nothing else.
 "Q353: start both": PlannerTools takes BoundedAStar's straight planner, with its test, and prepares a release. (Q353 is the Kit's question; the other half is VGraph's.)
 Why: not given. It confirms the move that BoundedAStar's request asks to be confirmed; it approves no merge, release or download.
 Affects: W014. The name fcn_PlannerTools_planStraightPath is the request's proposal.
+
+*D014 and D015: clicked in the Kit's chat on 2026-12-26, after 10:18 PM, and relayed here by the Kit's session.*
+
+## D014 · 2026-12-26 between 22:18 and 22:27 ET · Sean Brennan, relayed by the Kit
+"B Yes, count the seams": planStraightPath gets an optional tolerance and a fifth output with the number of seams, before this release. The other outputs and the cost stay as they are.  ← Q009 B
+Why: not given.
+Affects: W014; countObstaclesInPath, which gives where the seams are (a fourth output, Claude's choice, so that the rule for seams stays in one function).
+
+## D015 · 2026-12-26 between 22:18 and 22:27 ET · Sean Brennan, relayed by the Kit in Sean's words
+"A, but this suggests a need to expose the overlap as an output variable that user can ingest that flags, per segment, how many objects were overlapping within that segment."  ← Q010 A
+The layout is Claude's, after the Kit's reading of "segment": the path is cut wherever it goes into or out of a polytope, or onto or off a seam. The sixth output, segments, has a row [from to numPolytopes isOnSeam] for each piece.
+Why: overlaps count once in the distances, so a caller needs another way to see them.
+Affects: W014.

@@ -29,7 +29,7 @@ Helper functions that two or more grid-free path planners share, so that a plann
 ## Commands
 - Demo: run `script_demo_PlannerTools` from the repo root. It sets the path and two environment flags, then opens the demo menu. (from script_demo_PlannerTools.m:112-113, :182-193)
 - One test: run the demo once, then `script_test_fcn_PlannerTools_<name>`. No library is needed.
-- Release check, which is also the full test suite: the section "Check if repo is ready for release", switched off by `if 1==0`. It downloads DebugTools first, which needs Sean's yes. Passed 2026-12-26 with DebugTools_2026_12_24: 199 of 199 test sections. (from script_demo_PlannerTools.m:126-133)
+- Release check, which is also the full test suite: the section "Check if repo is ready for release", switched off by `if 1==0`. It downloads DebugTools first, which needs Sean's yes. Passed 2026-12-26 with DebugTools_2026_12_24: 227 of 227 test sections. (from script_demo_PlannerTools.m:126-133)
 - Under `matlab -batch` the menu is skipped, unless `MATLABFLAG_PLANNERTOOLS_DEMO_MENU_RESPONSES` holds the answers, such as `1|q`. (from script_demo_PlannerTools.m:182-184)
 
 ## Layout (only what differs from the profile's standard)

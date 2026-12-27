@@ -172,8 +172,10 @@ Counts the obstacles a path goes around and those it goes through. With a tolera
 ![Three paths. Along the edge of one obstacle: around 1. Along the edge that two obstacles share: on a seam 1. Across the inside of an obstacle: through 1](Images/seamCount_classes.png)
 
 ```matlab
-[numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=polytopes, Tolerance=0.01, FigNum=1);
+[numAround, numThrough, numOnSeam, seamRanges] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=polytopes, Tolerance=0.01, FigNum=1);
 ```
+
+seamRanges says where each seam is: one row of `[from to]` per seam, as distances along the path.
 
 Without a tolerance, it compares only the obstacle numbers of the path's points, as BoundedAStar's function did. Then going along an edge, from corner to corner, counts as through. The rule, its limit, and examples: Documents/Documentation_PlannerTools_seamCount.md.
 
@@ -182,10 +184,23 @@ Without a tolerance, it compares only the obstacle numbers of the path's points,
 Plans the simplest path: straight from the start to the finish, through every obstacle in the way. It gives what the path costs, how much of it is inside and outside obstacles, and how many it goes through. Each obstacle has its own cost: 0.2 is 20 percent harder to cross than free space.
 
 ```matlab
-[cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTraversed] = fcn_PlannerTools_planStraightPath(start, finish, allPoints, polytopes, FigNum=1);
+[cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTraversed, numOnSeam, segments] = ...
+    fcn_PlannerTools_planStraightPath(start, finish, allPoints, polytopes, Tolerance=0.01, FigNum=1);
 ```
 
-Only the inside of an obstacle counts. Touching a corner, going along a side, and going along a side that two obstacles share are all outside. This is the same rule that countObstaclesInPath uses for "through" with a tolerance. To find out whether a straight path runs on a seam, use countObstaclesInPath.
+Only the inside of an obstacle counts. Touching a corner, going along a side, and going along a side that two obstacles share are all outside. This is the same rule that countObstaclesInPath uses for "through" with a tolerance.
+
+Its last two outputs say more about the path:
+
+* **numOnSeam** counts the seams: stretches with no room on either side, such as along a side that two obstacles share. It needs a tolerance. A seam adds nothing to the cost.
+* **segments** is the path cut wherever it goes into or out of an obstacle, or onto or off a seam. Each row is `[from to numPolytopes isOnSeam]`. A numPolytopes of 0 is free space, 1 is inside one obstacle, and 2 or more is where obstacles overlap. For example, a path of length 5 through two boxes that overlap from 1 to 3 gives:
+
+| from | to | numPolytopes | isOnSeam |
+|---|---|---|---|
+| 0 | 1 | 1 | 0 |
+| 1 | 3 | 2 | 0 |
+| 3 | 4 | 1 | 0 |
+| 4 | 5 | 0 | 0 |
 
 #### Helpers for the demo
 
@@ -268,7 +283,10 @@ Inputs and outputs keep their order, so only the name in a call needs to change.
 * **planStraightPath**, only for obstacles a few billionths of a unit across: they were missed. The answers no longer depend on the units.
 * **planStraightPath, input checks**: polytopes without a cost, or with a cost of NaN or [], are now an error.
 
-One function can do more than before: **countObstaclesInPath** takes the obstacles and a tolerance, and has a third output, numOnSeam. Calls without a tolerance give the same counts as before, so older counts still match.
+Two functions can do more than before:
+
+* **countObstaclesInPath** takes the obstacles and a tolerance, and has two more outputs, numOnSeam and seamRanges. Calls without a tolerance give the same counts as before, so older counts still match.
+* **planStraightPath** takes a tolerance, and has two more outputs, numOnSeam and segments. The outputs before them do not depend on the tolerance.
 
 <a href="#pathplanning_gridfreepathplanners_plannertools">Back to top</a>
 
@@ -290,8 +308,9 @@ Releases are listed newest first. Each release's full notes are cut from the dem
 
 A sixth function: the straight planner, which goes straight through every obstacle in the way.
 
-* **fcn_PlannerTools_planStraightPath** gives the cost of the straight path, its length inside and outside obstacles, and how many obstacles it goes through. It came from BoundedAStar, where it is fcn_BoundedAStar_straightPlanner.
-* **The demo** uses it: panel 5 says how much of the straight line is inside obstacles.
+* **fcn_PlannerTools_planStraightPath** gives the cost of the straight path, its length inside and outside obstacles, and how many obstacles it goes through. It came from BoundedAStar, where it is fcn_BoundedAStar_straightPlanner. New here: with a tolerance, it counts the seams that the path runs on; and it gives the path cut into segments, with how many obstacles each segment is inside of, so a caller can see where obstacles overlap.
+* **fcn_PlannerTools_countObstaclesInPath** has a fourth output, seamRanges: where on the path each seam begins and ends.
+* **The demo** uses planStraightPath: panel 5 says how much of the straight line is inside obstacles.
 
 Fixed:
 

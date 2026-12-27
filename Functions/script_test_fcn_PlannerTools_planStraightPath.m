@@ -22,6 +22,8 @@
 % - Checks that the number of polytopes agrees with what
 %   % fcn_PlannerTools_countObstaclesInPath counts as through
 % - Added BUG cases 90004, 90005 and 90006
+% - Added the cases with a tolerance and of the segments: 10002, 20007 to
+%   % 20009
 
 % TO-DO:
 %
@@ -102,6 +104,58 @@ assert(isequal(numPolytopesTraversed,2));
 
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% DEMO case: where polytopes overlap, and where the path is on a seam
+figNum = 10002;
+titleString = sprintf('DEMO case: where polytopes overlap, and where the path is on a seam');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+% The map: two boxes that overlap from x = 2 to 3, then two boxes with one
+% side in common, at y = 1. (For automatic testing only: the function that
+% makes them is at the end of this script)
+polytopes = [ ...
+    fcn_INTERNAL_makePolytope([1 0; 3 0; 3 2; 1 2], 0.5), ...
+    fcn_INTERNAL_makePolytope([2 0.5; 4 0.5; 4 2.5; 2 2.5], 0.5), ...
+    fcn_INTERNAL_makePolytope([6 0; 8 0; 8 1; 6 1], 0.5), ...
+    fcn_INTERNAL_makePolytope([6 1; 8 1; 8 2; 6 2], 0.5)];
+
+% Start and finish: [x y pointID obstacleID isEnd]. Only x and y matter here
+start  = [0 1 1 -1 1];
+finish = [9 1 2 -1 1];
+
+% The call, exactly as you would type it:
+%   start, finish - the ends of the path, defined above
+%   zeros(0,5)    - the other points of the map: a straight path needs none
+%   polytopes     - the obstacles, each with its cost, defined above
+%   Tolerance     - how far to look to the left and right of the path for
+%                   seams, in the units of the map
+%   FigNum        - the figure to plot into (omit it for no plot)
+[cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTraversed, numOnSeam, segments] = ...
+    fcn_PlannerTools_planStraightPath(start, finish, zeros(0,5), polytopes, Tolerance=0.01, FigNum=figNum);
+
+% One row per segment: [from to numPolytopes isOnSeam]
+disp(segments)
+
+sgtitle(figHandle, titleString, 'Interpreter','none');
+
+% For automatic testing only: check the results
+% Check variable types and sizes
+assert(isnumeric(numOnSeam));
+assert(isscalar(numOnSeam));
+assert(isnumeric(segments));
+assert(isequal(size(segments),[7 4]));
+
+% Check variable values. The path is in the first two boxes from x = 1 to 4.
+% Each adds 0.5 for each of its 2 units of length
+assert(max(abs([cost distanceInPolytopes distanceOutsidePolytopes]-[11 3 6]))<1e-10);
+assert(isequal([numPolytopesTraversed numOnSeam],[2 1]));
+assert(max(abs(segments-[0 1 0 0; 1 2 1 0; 2 3 2 0; 3 4 1 0; 4 6 0 0; 6 8 0 1; 8 9 0 0]),[],'all')<1e-10);
+
+% Make sure plot opened up, with each kind of part in it
+assert(~isempty(findobj(figHandle,'Type','axes')));
+assert(isscalar(findobj(figHandle,'DisplayName','Inside 2 or more (overlap)')));
+assert(isscalar(findobj(figHandle,'DisplayName','On a seam')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -236,12 +290,12 @@ figure(figNum); close(figNum);
 polytopes = fcn_INTERNAL_makeBoxMap();
 start  = [0 0.5 1 -1 1];
 finish = [8 6.5 2 -1 1];
-byName     = cell(1,4);
-byPosition = cell(1,4);
+byName     = cell(1,6);
+byPosition = cell(1,6);
 [byName{:}]     = fcn_PlannerTools_planStraightPath(start,finish,zeros(0,5),polytopes,FigNum=-1);
 [byPosition{:}] = fcn_PlannerTools_planStraightPath(start,finish,zeros(0,5),polytopes,-1);
 assert(byName{4}>0);
-assert(isequal(byName,byPosition));
+assert(isequaln(byName,byPosition)); % n: NaN is where the seams were not looked at
 
 % Both forms plot into the figure they are given
 for ith_form = 1:2
@@ -348,9 +402,12 @@ for ith_test = 1:500
     ends = ends*turn;
     start  = [ends(1,:) 1 -1 1];
     finish = [ends(2,:) 2 -1 1];
-    [~,~,~,numPolytopesTraversed] = fcn_PlannerTools_planStraightPath(start,finish,zeros(0,5),polytopes,FigNum=-1);
+    [~,~,~,numPolytopesTraversed,seamsHere,segments] = fcn_PlannerTools_planStraightPath(start,finish,zeros(0,5),polytopes,Tolerance=0.01,FigNum=-1);
     [numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInPath([start; finish], Polytopes=polytopes, Tolerance=0.01, FigNum=-1);
     assert(isequal(numPolytopesTraversed,numThrough), 'path %.0f: %.0f against %.0f', ith_test, numPolytopesTraversed, numThrough);
+    assert(isequal(seamsHere,numOnSeam), 'path %.0f: seams', ith_test);
+    assert(isequal(sum(segments(:,4)),numOnSeam), 'path %.0f: rows on a seam', ith_test);
+    assert(~any(segments(:,3)>0 & segments(:,4)>0), 'path %.0f: inside and on a seam', ith_test);
     numWithSeam = numWithSeam + (numOnSeam>0);
     numWithSide = numWithSide + (numAround>0);
     numWithThrough = numWithThrough + (numThrough>0);
@@ -359,6 +416,170 @@ rng(oldRandomState);
 
 % The test means something only if such paths were among them
 assert(numWithSeam>20 && numWithSide>20 && numWithThrough>20);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: segments and seams, worked out by hand
+figNum = 20007;
+titleString = sprintf('TEST case: segments and seams, worked out by hand');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row of the segments: [from to numPolytopes isOnSeam], as distances
+% along the path
+unitSquare = [0 0; 1 0; 1 1; 0 1];
+longBox = [0 0; 3 0; 3 1; 0 1];
+r = sqrt(2); % from [0 2] to [1 1]
+d = 0.01;    % the tolerance
+handCases = {
+    % what it is                             the obstacles' corners          start     finish   segments
+    'two boxes on the same spot',            {longBox, longBox},             [0 0.5],  [3 0.5], [0 3 2 0];
+    'two boxes that overlap in part',        {longBox, longBox+[1 0]},       [0 0.5],  [5 0.5], [0 1 1 0; 1 3 2 0; 3 4 1 0; 4 5 0 0];
+    'a small box inside a large one',        {longBox, unitSquare+[1 0]},    [-1 0.5], [4 0.5], [0 1 0 0; 1 2 1 0; 2 3 2 0; 3 4 1 0; 4 5 0 0];
+    'three boxes, all over one another',     {longBox, longBox+[1 0], longBox+[2 0]}, [0 0.5], [5 0.5], [0 1 1 0; 1 2 2 0; 2 3 3 0; 3 4 2 0; 4 5 1 0];
+    'through one box, on into the next',     {unitSquare, unitSquare+[1 0]}, [-1 0.5], [3 0.5], [0 1 0 0; 1 2 1 0; 2 3 1 0; 3 4 0 0];
+    'along a side that two share',           {unitSquare, unitSquare+[0 1]}, [-1 1],   [3 1],   [0 1 0 0; 1 2 0 1; 2 4 0 0];
+    'along a side of one',                   {unitSquare},                   [-1 1],   [3 1],   [0 4 0 0];
+    'two seams, with room between them',     {unitSquare, unitSquare+[0 1], unitSquare+[2 0], unitSquare+[2 1]}, [-1 1], [4 1], [0 1 0 0; 1 2 0 1; 2 3 0 0; 3 4 0 1; 4 5 0 0];
+    'on a seam, then through a box',         {unitSquare, unitSquare+[0 1], unitSquare+[1 0.5]}, [-1 1], [3 1], [0 1 0 0; 1 2 0 1; 2 3 1 0; 3 4 0 0];
+    'across a pair that touches at a corner',{unitSquare, unitSquare+[1 1]}, [0 2],    [2 0],   [0 r-d 0 0; r-d r+d 0 1; r+d 2*r 0 0];
+    'a seam of no length',                   {unitSquare, unitSquare+[1 1]}, [-1 1],   [3 1],   [0 2 0 0; 2 2 0 1; 2 4 0 0];
+    'out of a box, straight onto a seam',    {2*unitSquare+[1 0], unitSquare}, [2 0], [-4 6], [0 r 1 0; r r+d 0 1; r+d 6*r 0 0];
+    'starts and ends inside',                {unitSquare},                   [0.2 0.5],[0.9 0.5],[0 0.7 1 0];
+    'start and finish are one point',        {unitSquare},                   [0.5 0.5],[0.5 0.5],zeros(0,4);
+    'no obstacles',                          {},                             [0 0],    [3 4],   [0 5 0 0]};
+for ith_case = 1:size(handCases,1)
+    [caseName, cornerLists, fromXY, toXY, expected] = handCases{ith_case,:};
+    polytopes = struct([]);
+    for ith_poly = 1:length(cornerLists)
+        polytopes = [polytopes fcn_INTERNAL_makePolytope(cornerLists{ith_poly}, 0.5)]; %#ok<AGROW>
+    end
+    start  = [fromXY 1 -1 1];
+    finish = [toXY   2 -1 1];
+
+    % With a tolerance
+    withTolerance = cell(1,6);
+    [withTolerance{:}] = fcn_PlannerTools_planStraightPath(start, finish, zeros(0,5), polytopes, Tolerance=d);
+    segments = withTolerance{6};
+    assert(isequal(size(segments),size(expected)), '%s: got %s', caseName, mat2str(segments,4));
+    assert(all(abs(segments-expected)<1e-7,'all'), '%s: got %s', caseName, mat2str(segments,10)); % seams are found to about 1e-8 of the map's size
+    assert(isequal(withTolerance{5},sum(expected(:,4))), caseName);
+
+    % Without one, the seams are not looked at, and nothing else changes: the
+    % segments are those above, but not cut at the seams
+    without = cell(1,6);
+    [without{:}] = fcn_PlannerTools_planStraightPath(start, finish, zeros(0,5), polytopes);
+    assert(isequal(without(1:4),withTolerance(1:4)), caseName);
+    assert(isempty(without{5}), caseName);
+    segments = without{6};
+    assert(all(isnan(segments(:,4))), caseName);
+    assert(isequal(size(segments,2),4), caseName);
+    assert(all(abs(segments(segments(:,3)>0,1:3)-expected(expected(:,3)>0,1:3))<1e-9,'all'), caseName);
+    assert(abs(sum(segments(:,2)-segments(:,1))-norm(toXY-fromXY))<1e-9, caseName);
+end
+
+% Corners that point inward: a U with arms from x = 0 to 10 and from 30 to 40
+polytope = fcn_INTERNAL_makePolytope([0 0; 40 0; 40 30; 30 30; 30 10; 10 10; 10 30; 0 30], 0.5);
+[~,~,~,~,~,segments] = fcn_PlannerTools_planStraightPath([-10 20 1 -1 1], [50 20 2 -1 1], zeros(0,5), polytope);
+assert(max(abs(segments(:,1:3)-[0 10 0; 10 20 1; 20 40 0; 40 50 1; 50 60 0]),[],'all')<1e-9);
+
+% Straight over the corner that points inward: one segment, not two
+notched = fcn_INTERNAL_makePolytope([0 0; 4 0; 4 2; 2 1; 0 2], 0.5);
+[~,~,~,~,~,segments] = fcn_PlannerTools_planStraightPath([-1 1 1 -1 1], [5 1 2 -1 1], zeros(0,5), notched);
+assert(isequal(size(segments),[3 4]));
+assert(max(abs(segments(:,1:3)-[0 1 0; 1 5 1; 5 6 0]),[],'all')<1e-9);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: the tolerance by position and by name, and wrong tolerances
+figNum = 20008;
+titleString = sprintf('TEST case: the tolerance by position and by name, and wrong tolerances');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+square = fcn_INTERNAL_makePolytope([0 0; 1 0; 1 1; 0 1], 0.5);
+above  = fcn_INTERNAL_makePolytope([0 1; 1 1; 1 2; 0 2], 0.5);
+start  = [-1 1 1 -1 1];
+finish = [ 3 1 2 -1 1];
+inputs = {start, finish, zeros(0,5), [square above]};
+byName     = cell(1,6);
+byPosition = cell(1,6);
+fastMode   = cell(1,6);
+[byName{:}]     = fcn_PlannerTools_planStraightPath(inputs{:}, 'Tolerance',0.01);
+[byPosition{:}] = fcn_PlannerTools_planStraightPath(inputs{:}, [], 0.01);
+[fastMode{:}]   = fcn_PlannerTools_planStraightPath(inputs{:}, -1, 0.01);
+assert(isequal(byName{5},1));
+assert(isequal(byName,byPosition));
+assert(isequal(byName,fastMode));
+
+arrowhead = fcn_INTERNAL_makePolytope([0 0; 2 1; 0 2; 1 1], 0.5);
+badCases = {
+    {inputs{:},[],0.01,'Tolerance',0.01},                          'PlannerTools:planStraightPath:givenTwice';
+    {inputs{:},'Tolerance',0},                                     'PlannerTools:planStraightPath:badTolerance';   % must be more than 0
+    {inputs{:},'Tolerance',[1 2]},                                 'PlannerTools:planStraightPath:badTolerance';   % two values
+    {inputs{:},'Tolerance',NaN},                                   'PlannerTools:planStraightPath:badTolerance';   % a NaN
+    {start,finish,zeros(0,5),arrowhead,'Tolerance',0.01},          'PlannerTools:countObstaclesInPath:notConvex'}; %#ok<CCAT> % a corner points inward
+for ith_case = 1:size(badCases,1)
+    errorID = 'no error';
+    try
+        fcn_PlannerTools_planStraightPath(badCases{ith_case,1}{:});
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: %s', ith_case, errorID);
+end
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: on 300 random maps, the segments agree with looking at each place
+figNum = 20009;
+titleString = sprintf('TEST case: on 300 random maps, the segments agree with looking at each place');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Twelve five-sided polytopes thrown at random, so that many overlap. At 200
+% places on the path, count the polytopes that hold the place with MATLAB's
+% inpolygon, and compare with the segment the place is in
+oldRandomState = rng(20009);
+mostOverlap = 0;
+for ith_test = 1:300
+    polytopes = struct([]);
+    for ith_poly = 1:12
+        angles = 2*pi*((1:5)' + 0.8*rand(5,1))/5;
+        polytopes = [polytopes fcn_INTERNAL_makePolytope(100*rand(1,2) + (5+20*rand)*[cos(angles) sin(angles)], 0.5)]; %#ok<AGROW>
+    end
+    ends = 120*rand(2,2) - 10;
+    pathLength = norm(diff(ends));
+    [~,distanceInPolytopes,distanceOutsidePolytopes,~,~,segments] = ...
+        fcn_PlannerTools_planStraightPath([ends(1,:) 1 -1 1],[ends(2,:) 2 -1 1],zeros(0,5),polytopes,FigNum=-1);
+
+    % The segments follow one another from the start to the finish, and their
+    % lengths add up to the two distances
+    assert(isequal(segments(1,1),0));
+    assert(abs(segments(end,2)-pathLength)<1e-9);
+    assert(isequal(segments(2:end,1),segments(1:end-1,2)));
+    lengths = segments(:,2) - segments(:,1);
+    assert(abs(sum(lengths(segments(:,3)>0))-distanceInPolytopes)<1e-9);
+    assert(abs(sum(lengths(segments(:,3)==0))-distanceOutsidePolytopes)<1e-9);
+
+    places = pathLength*rand(200,1);
+    placesXY = ends(1,:) + places/pathLength*diff(ends);
+    numHolding = zeros(200,1);
+    for ith_poly = 1:length(polytopes)
+        numHolding = numHolding + inpolygon(placesXY(:,1),placesXY(:,2),polytopes(ith_poly).xv',polytopes(ith_poly).yv');
+    end
+    [~, whichSegment] = max(places'<segments(:,2),[],1); % the first that ends after the place
+    assert(isequal(segments(whichSegment,3),numHolding), 'map %.0f', ith_test);
+    mostOverlap = max(mostOverlap,max(numHolding));
+end
+rng(oldRandomState);
+assert(mostOverlap>=3); % the test means something only if polytopes overlap
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');

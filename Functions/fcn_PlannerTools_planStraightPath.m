@@ -1,4 +1,4 @@
-function [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTraversed] = fcn_PlannerTools_planStraightPath(start, finish, allPoints, polytopes, figNum, options)
+function [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTraversed, numOnSeam, segments] = fcn_PlannerTools_planStraightPath(start, finish, allPoints, polytopes, figNum, tolerance, options)
 % fcn_PlannerTools_planStraightPath
 % Plans the simplest path: straight from the start to the finish, through
 % every polytope (obstacle) in the way. Gives what that path costs, how much
@@ -7,21 +7,27 @@ function [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTrave
 % Only the inside of a polytope counts. A path that touches a corner, goes
 % along a side, or goes along a side that two polytopes share, is outside
 % them there. This is the rule that fcn_PlannerTools_countObstaclesInPath
-% uses for "through" when it is given a tolerance.
+% uses for "through" when it is given a tolerance. With a tolerance, this
+% function also counts the seams: stretches with no room on either side, such
+% as along a side that two polytopes share.
+%
+% It also gives the path cut into segments, one where each number of
+% polytopes begins and ends, so a caller can see where polytopes overlap.
 %
 % FORMAT:
 %
-%       [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTraversed] = ...
-%           fcn_PlannerTools_planStraightPath(...
-%           start, finish, allPoints, polytopes, (FigNum=figNum))
+%       [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTraversed, ...
+%           numOnSeam, segments] = fcn_PlannerTools_planStraightPath(...
+%           start, finish, allPoints, polytopes, ...
+%           (Tolerance=tolerance), (FigNum=figNum))
 %
-%      The optional input can be given by name, as above, or by position,
+%      The optional inputs can be given by name, as above, or by position,
 %      in this order:
 %
 %       ... = fcn_PlannerTools_planStraightPath(...
-%           start, finish, allPoints, polytopes, (figNum))
+%           start, finish, allPoints, polytopes, (figNum), (tolerance))
 %
-%      Giving it both ways in one call is an error.
+%      Giving one input both ways in one call is an error.
 %
 % INPUTS:
 %
@@ -40,7 +46,8 @@ function [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTrave
 %
 %      polytopes: a 1 x N structure array of polytopes with the fields:
 %         vertices: an (M+1) x 2 matrix of points, in order around the
-%            polytope; the last repeats the first. Corners may point inward
+%            polytope; the last repeats the first. Corners may point inward,
+%            except with a tolerance
 %         mean: a 1 x 2 vector, the center of the polytope
 %         max_radius: the distance from the mean to the farthest vertex
 %         cost: how much harder it is to cross the polytope than free space.
@@ -55,6 +62,12 @@ function [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTrave
 %      FigNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
 %      up code to maximize speed.
+%
+%      Tolerance: how far to look to the left and to the right of the path
+%      for seams, more than 0, in the units of the map. For example, 0.01 in a
+%      map in meters. A side has room when no point on it, nearer than this,
+%      is inside a polytope. [] (the default) does not look for seams. It
+%      changes only the last two outputs.
 %
 % OUTPUTS:
 %
@@ -71,14 +84,28 @@ function [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTrave
 %      numPolytopesTraversed: how many polytopes the path goes inside of. One
 %      that it goes into several times counts once
 %
-%      NOTE: a path along a side that two polytopes share is in free space
-%      here, though it has no room on either side. To find such places, give
-%      the start and the finish to fcn_PlannerTools_countObstaclesInPath,
-%      with a tolerance: its third output counts them.
+%      numOnSeam: how many unbroken stretches of the path are on a seam, as
+%      fcn_PlannerTools_countObstaclesInPath counts them. [] without a
+%      tolerance, as the seams are not looked at. A seam is free space in all
+%      outputs above, and adds nothing to the cost
+%
+%      segments: an S x 4 matrix, the path cut wherever it goes into or out
+%      of a polytope, or onto or off a seam. One row per segment, in order:
+%      [from to numPolytopes isOnSeam]
+%         from, to: where it begins and ends, as distances along the path
+%            from the start
+%         numPolytopes: how many polytopes it is inside of. 0 is free space,
+%            2 or more is where polytopes overlap
+%         isOnSeam: 1 if it is on a seam, else 0. NaN without a tolerance
+%      The lengths of all segments add up to the length of the path. A seam
+%      can have no length, such as where the path slips between two touching
+%      corners: it is a row of its own, with from equal to to. If the start
+%      is the finish, there are no rows.
 %
 % DEPENDENCIES:
 %
 %      fcn_PlannerTools_polytopesNearLine
+%      fcn_PlannerTools_countObstaclesInPath (only with a tolerance)
 %
 % EXAMPLES:
 %
@@ -126,6 +153,9 @@ function [cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTrave
 %   % the answer depended on the units for very small maps. It now follows the
 %   % size of the map, as in fcn_PlannerTools_countObstaclesInPath
 % - The input checks look at the polytopes too
+% - New optional input Tolerance, and two new outputs: numOnSeam, how many
+%   % seams the path runs on, and segments, how many polytopes each part of
+%   % the path is inside of. The outputs before them do not change
 
 % TO-DO:
 %
@@ -140,12 +170,15 @@ arguments
     finish
     allPoints
     polytopes
-    figNum = []         % by position
-    options.FigNum = [] % by name. [] for no plot, -1 for fast mode
+    figNum = []            % by position
+    tolerance = []         % by position
+    options.FigNum = []    % by name. [] for no plot, -1 for fast mode
+    options.Tolerance = [] % by name. [] to not look for seams
 end
 
 % Use whichever form was given
-figNum = fcn_INTERNAL_mergeInput(figNum, options.FigNum, 'FigNum');
+figNum    = fcn_INTERNAL_mergeInput(figNum, options.FigNum, 'FigNum');
+tolerance = fcn_INTERNAL_mergeInput(tolerance, options.Tolerance, 'Tolerance');
 
 %% Debugging and Input checks
 
@@ -202,6 +235,10 @@ if 0==flag_max_speed
                 'allPoints must be a P x 5 matrix of numbers (no NaN). It may have no rows.');
         end
         fcn_INTERNAL_checkPolytopes(polytopes);
+        if ~isempty(tolerance) && (~isnumeric(tolerance) || ~isscalar(tolerance) || ~isfinite(tolerance) || tolerance<=0)
+            error('PlannerTools:planStraightPath:badTolerance', ...
+                'The tolerance must be one number, more than 0.');
+        end
     end
 end
 
@@ -229,15 +266,18 @@ pathLength = norm(finishXY - startXY);
 
 extraCost = 0; % what the polytopes add to the length
 numPolytopesTraversed = 0;
-insideRanges = zeros(0,2); % from where to where, along the path, it is inside
+insideRanges = zeros(0,2); % [from to] of each part inside a polytope, as distances along the path
+
+% Lengths below this are rounding, not real. It follows the size of the map,
+% as in fcn_PlannerTools_countObstaclesInPath, so any units work. The second
+% part is for maps very far from [0 0], where numbers are coarser
+allXY = [startXY; finishXY];
+if ~isempty(polytopes)
+    allXY = [allXY; vertcat(polytopes.vertices)];
+end
+tiny = max(1e-9*max(max(allXY,[],1)-min(allXY,[],1)), 16*eps(max(abs(allXY(:)))));
 
 if pathLength>0 && ~isempty(polytopes)
-    % Lengths below this are rounding, not real. It follows the size of the
-    % map, as in fcn_PlannerTools_countObstaclesInPath, so any units work. The
-    % second part is for maps very far from [0 0], where numbers are coarser
-    allXY = [startXY; finishXY; vertcat(polytopes.vertices)];
-    tiny = max(1e-9*max(max(allXY,[],1)-min(allXY,[],1)), 16*eps(max(abs(allXY(:)))));
-
     % Only the polytopes near the line can be in the way
     closePolytopes = fcn_PlannerTools_polytopesNearLine(start, finish, polytopes, -1);
     for ith_poly = 1:length(closePolytopes)
@@ -251,9 +291,24 @@ if pathLength>0 && ~isempty(polytopes)
 end
 cost = pathLength + extraCost;
 
-% Join the ranges that overlap, so that no part of the path counts twice
-insideRanges = fcn_INTERNAL_joinRanges(insideRanges);
-distanceInPolytopes = sum(diff(insideRanges,1,2),1);
+% The seams. What a seam is has one home, fcn_PlannerTools_countObstaclesInPath
+numOnSeam = [];
+seamRanges = [];
+if ~isempty(tolerance)
+    if flag_check_inputs
+        innerFigNum = []; % it checks that the polytopes are convex
+    else
+        innerFigNum = -1;
+    end
+    path = [startXY 1 -1 1; finishXY 2 -1 1];
+    [~, ~, numOnSeam, seamRanges] = fcn_PlannerTools_countObstaclesInPath( ...
+        path, innerFigNum, fcn_INTERNAL_makeShapes(polytopes), tolerance);
+end
+
+% Cut the path into segments, so that no part of it counts twice
+segments = fcn_INTERNAL_cutIntoSegments(pathLength, insideRanges, seamRanges, max(1e-3*tolerance,4*tiny), tiny);
+isInside = segments(:,3)>0;
+distanceInPolytopes = sum(segments(isInside,2)-segments(isInside,1),1);
 distanceOutsidePolytopes = max(pathLength - distanceInPolytopes, 0); % rounding can go just below 0
 
 %% Plot the results (for debugging)?
@@ -284,17 +339,28 @@ if flag_do_plots
     % The path, then its parts inside polytopes over it. A row of NaN after
     % each part keeps the parts from being joined
     plot(axesHandle,[startXY(1) finishXY(1)],[startXY(2) finishXY(2)],'b.-','MarkerSize',20,'LineWidth',2,'DisplayName','Path');
-    if ~isempty(insideRanges)
+    partLabels = {'Inside a polytope','Inside 2 or more (overlap)','On a seam'};
+    partColors = [1 0 0; 0.5 0 0.5; 1 0.6 0];
+    isOfPart = [segments(:,3)==1, segments(:,3)>=2, segments(:,4)==1];
+    for ith_part = 1:3
+        theseSegments = segments(isOfPart(:,ith_part),1:2);
+        if isempty(theseSegments)
+            continue;
+        end
         forward = (finishXY - startXY)/pathLength;
-        numParts = size(insideRanges,1);
-        partXY = nan(3*numParts,2);
-        partXY(1:3:end,:) = startXY + insideRanges(:,1)*forward;
-        partXY(2:3:end,:) = startXY + insideRanges(:,2)*forward;
-        plot(axesHandle,partXY(:,1),partXY(:,2),'r-','LineWidth',5,'DisplayName','Inside a polytope');
+        partXY = nan(3*size(theseSegments,1),2);
+        partXY(1:3:end,:) = startXY + theseSegments(:,1)*forward;
+        partXY(2:3:end,:) = startXY + theseSegments(:,2)*forward;
+        plot(axesHandle,partXY(:,1),partXY(:,2),'.-','Color',partColors(ith_part,:), ...
+            'LineWidth',5,'MarkerSize',20,'DisplayName',partLabels{ith_part});
     end
 
-    title(axesHandle,sprintf('Cost %.4g: %.4g inside %.0f polytopes, %.4g outside', ...
-        cost, distanceInPolytopes, numPolytopesTraversed, distanceOutsidePolytopes));
+    titleText = sprintf('Cost %.4g: %.4g inside %.0f polytopes, %.4g outside', ...
+        cost, distanceInPolytopes, numPolytopesTraversed, distanceOutsidePolytopes);
+    if ~isempty(tolerance)
+        titleText = sprintf('%s. Seams: %.0f', titleText, numOnSeam);
+    end
+    title(axesHandle,titleText);
     xlabel(axesHandle,'X');
     ylabel(axesHandle,'Y');
     legend(axesHandle,'Interpreter','none');
@@ -388,23 +454,84 @@ for ith_piece = find(isInside)'
     portions = min(max(sum(fromCorners.*sides,2)./max(sum(sides.^2,2),realmin),0),1);
     isInside(ith_piece) = min(vecnorm(fromCorners - portions.*sides,2,2)) > tiny;
 end
-insideRanges = [cuts([isInside; false]) cuts([false; isInside])]*wayLength;
+insideRanges = fcn_INTERNAL_joinRanges([cuts([isInside; false]) cuts([false; isInside])]*wayLength, tiny);
 end % Ends fcn_INTERNAL_findInside
 
 %% fcn_INTERNAL_joinRanges
-function joined = fcn_INTERNAL_joinRanges(ranges)
-% Joins ranges ([from to], one per row) that touch or overlap, so that each
-% place is in one range only
+function joined = fcn_INTERNAL_joinRanges(ranges, tiny)
+% Joins ranges ([from to], one per row, in order) that touch: a path that
+% passes a corner that points inward, or a point in the middle of a side,
+% stays inside
 joined = zeros(0,2);
-ranges = sortrows(ranges);
 for ith_range = 1:size(ranges,1)
-    if isempty(joined) || ranges(ith_range,1)>joined(end,2)
+    if isempty(joined) || ranges(ith_range,1)>joined(end,2)+tiny
         joined(end+1,:) = ranges(ith_range,:); %#ok<AGROW>
     else
-        joined(end,2) = max(joined(end,2),ranges(ith_range,2));
+        joined(end,2) = ranges(ith_range,2);
     end
 end
 end % Ends fcn_INTERNAL_joinRanges
+
+%% fcn_INTERNAL_makeShapes
+function shapes = fcn_INTERNAL_makeShapes(polytopes)
+% The polytopes as fcn_PlannerTools_countObstaclesInPath takes them: the
+% corners as xv and yv, without the last one, which repeats the first. Made
+% from vertices, so that all outputs come from the same corners
+shapes = struct('xv',cell(1,length(polytopes)),'yv',[]);
+for ith_poly = 1:length(polytopes)
+    corners = polytopes(ith_poly).vertices;
+    if isequal(corners(1,:),corners(end,:))
+        corners = corners(1:end-1,:);
+    end
+    shapes(ith_poly).xv = corners(:,1)';
+    shapes(ith_poly).yv = corners(:,2)';
+end
+end % Ends fcn_INTERNAL_makeShapes
+
+%% fcn_INTERNAL_cutIntoSegments
+function segments = fcn_INTERNAL_cutIntoSegments(pathLength, insideRanges, seamRanges, snapDistance, tiny)
+% Cuts the path at every end of the ranges ([from to], as distances along
+% the path), and counts how many polytopes each segment is inside of:
+% [from to numPolytopes isOnSeam]. insideRanges has a row for each part
+% inside each polytope; the parts of one polytope never overlap, so the
+% number of rows over a segment is the number of polytopes. seamRanges is
+% [] if the seams were not looked at
+segments = zeros(0,4);
+if 0==pathLength
+    return; % one point: it has no segments
+end
+
+% Where a seam begins as the path leaves a polytope, the two places are found
+% in different ways, and differ by rounding. Move the end of the seam, so that
+% no sliver is left between them, and the seams never move a polytope's end
+fixedMarks = [0; pathLength; insideRanges(:)];
+for ith_end = 1:numel(seamRanges)
+    [gap, nearestMark] = min(abs(fixedMarks-seamRanges(ith_end)));
+    if gap<=snapDistance
+        seamRanges(ith_end) = fixedMarks(nearestMark);
+    end
+end
+
+marks = sort([fixedMarks; seamRanges(:)]);
+marks = marks([true; diff(marks)>tiny]); % ends that differ by rounding are one
+marks(end) = pathLength;
+middles = (marks(1:end-1)+marks(2:end))/2;
+numPolytopes = sum(middles'>insideRanges(:,1) & middles'<insideRanges(:,2), 1)';
+isOnSeam = nan(length(middles),1);
+if ~isequal(seamRanges,[])
+    isOnSeam = double(any(middles'>seamRanges(:,1) & middles'<seamRanges(:,2), 1)');
+end
+segments = [marks(1:end-1) marks(2:end) numPolytopes isOnSeam];
+
+% A seam of no length is a row of its own, between the two it separates
+for ith_seam = 1:size(seamRanges,1)
+    if diff(seamRanges(ith_seam,:))<=tiny
+        [~, nearestMark] = min(abs(marks-seamRanges(ith_seam,1)));
+        segments(end+1,:) = [marks(nearestMark)*[1 1] 0 1]; %#ok<AGROW>
+    end
+end
+segments = sortrows(segments,[1 2]);
+end % Ends fcn_INTERNAL_cutIntoSegments
 
 %% fcn_INTERNAL_prepareAxes
 function axesHandle = fcn_INTERNAL_prepareAxes(figNum)

@@ -1,5 +1,5 @@
 # Work queue: PlannerTools   (updated 2026-12-26)
-Next IDs: Q011 · S001 · W015 · D014 · T002 · B008 · L002 · R001
+Next IDs: Q011 · S001 · W015 · D016 · T003 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,11 +16,11 @@ Next IDs: Q011 · S001 · W015 · D014 · T002 · B008 · L002 · R001
 - **The release check**: a section of the main demo script that installs DebugTools and runs its checks on the whole repo.
 
 ## Priorities
-*As of: 2026-12-26 22:04*
+*As of: 2026-12-26 22:42*
 *One card per topic, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name or Claude. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The straight planner is in a PlannerTools release
-*The function, its test, and four bug fixes are on the branch claude/2026-12-26-straight-path. What is left is the merge and the release.*
+*The function, its test, four bug fixes, and the two outputs Sean asked for (seams, and overlaps per segment) are on the branch claude/2026-12-26-straight-path. What is left is a look at one demo panel, the merge and the release.*
 - **Status:** Waiting
 - **Goal:** request from BoundedAStar (REQ_BoundedAStar_W032)
 - **What:** merge the branch, then publish the release PlannerTools_2026_12_27.
@@ -28,29 +28,30 @@ Next IDs: Q011 · S001 · W015 · D014 · T002 · B008 · L002 · R001
 - **How:** the merge message and the release notes are in the request that Claude posted.
 - **Then:** Claude checks the release and adds the Done line to the receipt for the request.
 - **Next by:** Sean
-- **Next:** answer Q009 and Q010, then merge.
-- **Sean's part:** Light: two questions, one merge, one release.
+- **Next:** look at demo panel 5 (T002), then merge.
+- **Sean's part:** Light: one look, one merge, one release.
 - **Duration:** Claude 5 min, Sean 10 min
 - **Can start:** now
 - **Waits on:** Sean's merge and release
-- **As of:** 2026-12-26 22:04
+- **As of:** 2026-12-26 22:42
 - **W-items:**
+  - T002 (Sean, light): the new second line of text in demo panel 5 reads well
   - W014 (Sean, light): the straight planner is released here as fcn_PlannerTools_planStraightPath; next: Sean merges and releases
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q009** Should `fcn_PlannerTools_planStraightPath` itself say when the straight path runs on a seam (along a side that two obstacles share, no room on either side)? Today that part counts as free space, and `fcn_PlannerTools_countObstaclesInPath` finds seams when it is given the same start and finish.
-  - (A, recommended, built) No: one function finds seams, and the help and README point to it. An output can be added later without breaking calls.
-  - (B) Yes: an optional tolerance and a fifth output, the number of seams, before this release.
-- **Q010** Where obstacles overlap, how should `fcn_PlannerTools_planStraightPath` count the shared part of the path in "distance inside"?
-  - (A, recommended, built) Once, so that inside and outside add up to the path's length. The cost still adds every obstacle's cost, as before.
-  - (B) Once per obstacle, as in BoundedAStar. The distance outside can then be negative: a path of 3 through two boxes on the same spot gave 6 inside and -3 outside.
+- (none)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- (none)
+- **T002 Does panel 5 of the demo read well with its new second line?** The line says how much of the straight way is inside obstacles, and what going straight would cost.
+  1. In MATLAB, with this repo's folder as the current folder and the branch claude/2026-12-26-straight-path checked out, run: `addpath(fullfile(pwd,'Functions'),fullfile(pwd,'DemoScripts')); demoStartPanel = 5; script_demo_PlannerTools_findWayThrough`
+  2. Judge: is the second line easy to read and to understand? Does it help, or is it too much for one panel?
+  3. Press q to close.
+
+  Why Sean: the look of the demo's window cannot be captured in a hidden run. Its numbers are checked by code.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -70,6 +71,7 @@ Next IDs: Q011 · S001 · W015 · D014 · T002 · B008 · L002 · R001
 - **B006** planStraightPath took everything nearer than 1e-9 to a side as on the side, whatever the units, so it missed obstacles about 1e-9 across. Fixed on 2026-12-26; test 90006.
 - **B007** countObstaclesInPath, with a tolerance, stopped with an error for a map without obstacles, struct([]). Expected 0, 0, 0. Fixed on 2026-12-26; test 90007.
 - **How the straight planner was checked (W014):** old and new on 6,000 random paths in six kinds of maps, against a separate calculation and against countObstaclesInPath with a tolerance. The costs agree on all, and so does the number of obstacles gone through. The distances agree except where obstacles overlap (B004). About 2,600 paths touch a side or a corner, and about 400 run on a seam. Two broken copies of the function were caught by the comparison, and six by the test script. The old function was read from BoundedAStar's folder, where the branch claude/2026-12-26-after-release was checked out, not main; its history names bug B027.
+- **How the seams and segments were checked (W014):** on 1,500 random paths with many overlaps and 175 seams, at 22,479 places: how many obstacles hold the place, and whether both sides are blocked, found by a separate calculation. All agree. Two broken copies were caught by it, and 11 by the test script, one more by countObstaclesInPath's. The check first found 4 paths where a seam that begins at an obstacle's end left a sliver of 1e-8, marked twice; mended, and test 20007 holds such a path.
 - **How the move was checked (W001):** each function against BoundedAStar's original (main, dea1b3f), in fast mode, by position and by name: 2,072 cases, most of them random, and the saved 526-point graph. All the same before the bug fixes. The maps that MapGen makes for BoundedAStar's own tests were not used, as MapGen is not in this repo's approved folders.
 
 ## Finished (newest first)

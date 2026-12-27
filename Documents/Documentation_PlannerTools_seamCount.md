@@ -39,7 +39,7 @@ At each place, look the tolerance d to the left and to the right of the path. A 
 
 Path 1 is a seam by the table above. Paths 2 and 3 are seams by this second rule: one obstacle is beside the path on one side, another is beside it on the other side less than d further along the path, near there the two obstacles are less than d apart, and the line that joins their nearest points meets the path. (Without that last condition, a path that turns sharply back beside two close obstacles would seem to go between them: both change from its left to its right. Where whole sides face each other, only the lines at the ends of the facing part count: a path that crosses such a gap in the middle goes through both obstacles, not between them.) The part of the path between the two is the seam. It may have no length, as in the picture.
 
-**The straight planner follows this rule too.** `fcn_PlannerTools_planStraightPath` counts as inside only what is "through" here; along an edge and on a seam are free space to it. A test compares the two functions on 500 random paths (`script_test_fcn_PlannerTools_planStraightPath`, case 20006).
+**The straight planner follows this rule too.** `fcn_PlannerTools_planStraightPath` counts as inside only what is "through" here; along an edge and on a seam are free space to it, at no extra cost. With a tolerance it also gives the number of seams and marks them in its segments (Sean, Q009 B). It does not find seams itself: it calls this function, whose fourth output, seamRanges, says where they are. A test compares the two functions on 500 random paths (`script_test_fcn_PlannerTools_planStraightPath`, case 20006).
 
 ## 3. What is counted
 
@@ -93,6 +93,7 @@ All done for the first release. How it was checked:
 - 2026-12-25, between 23:45 and 23:59, Sean Brennan (Q007 A, clicked in this repo's chat): "Every narrow spot" is a seam. Asked while writing this file, because the agreed rule disagreed with itself where corners touch (the picture in section 2): "look left and right" called path 1 a seam but not paths 2 and 3, while "two obstacles touching at one point" is a seam in all three. Not chosen: (B) straight left and right only; (C) only obstacles that truly touch.
 - 2026-12-26, Claude: three flaws in the first version of the narrow-spot rule and of turns, found with the random maps, and mended in sections 2 and 5. A sharp turn beside two close obstacles, a sharp turn at the corner of a single square, and two seams joined around a turn. Each now has a hand-worked test (cases 20005 and 20008).
 - 2026-12-26, Claude: section 2 names the straight planner, which was moved here (W014). Section 4: a map without obstacles is no longer an error (B007).
+- 2026-12-26, Sean Brennan, relayed by the Kit (Q009 B, D014): the straight planner counts seams too, before its first release. For it, this function gives where the seams are (seamRanges).
 
 ## Sources
 
