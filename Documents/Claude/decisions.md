@@ -77,3 +77,36 @@ Affects: W008; the design file, section 2.
 "Yes, try the install": Claude may download PlannerTools_2026_12_26 and the newest DebugTools into a scratch folder, to check that the release installs.  ← Q008 A
 Why: it is the last check of goal G1.
 Affects: W011. Downloaded: those two releases and nothing else.
+
+## D013 · 2026-12-26 21:52 ET · Sean Brennan, relayed by the Kit in Sean's words
+"Q353: start both": PlannerTools takes BoundedAStar's straight planner, with its test, and prepares a release. (Q353 is the Kit's question; the other half is VGraph's.)
+Why: not given. It confirms the move that BoundedAStar's request asks to be confirmed; it approves no merge, release or download.
+Affects: W014. The name fcn_PlannerTools_planStraightPath is the request's proposal.
+
+*D014 and D015: clicked in the Kit's chat on 2026-12-26, after 10:18 PM, and relayed here by the Kit's session.*
+
+## D014 · 2026-12-26 between 22:18 and 22:27 ET · Sean Brennan, relayed by the Kit
+"B Yes, count the seams": planStraightPath gets an optional tolerance and a fifth output with the number of seams, before this release. The other outputs and the cost stay as they are.  ← Q009 B
+Why: not given.
+Affects: W014; countObstaclesInPath, which gives where the seams are (a fourth output, Claude's choice, so that the rule for seams stays in one function).
+
+## D015 · 2026-12-26 between 22:18 and 22:27 ET · Sean Brennan, relayed by the Kit in Sean's words
+"A, but this suggests a need to expose the overlap as an output variable that user can ingest that flags, per segment, how many objects were overlapping within that segment."  ← Q010 A
+The layout is Claude's, after the Kit's reading of "segment": the path is cut wherever it goes into or out of a polytope, or onto or off a seam. The sixth output, segments, has a row [from to numPolytopes isOnSeam] for each piece.
+Why: overlaps count once in the distances, so a caller needs another way to see them.
+Affects: W014.
+
+## D016 · 2026-12-26 22:32 ET · Sean Brennan, relayed by the Kit in Sean's words
+"This interpretation was exactly right": on "per segment" in D015, the path is cut wherever it enters or leaves an obstacle, one row per piece, with where it starts, where it ends, and how many obstacles cover it.
+Why: confirms the Kit's reading, which was built.
+Affects: W014; no change.
+
+## D017 · 2026-12-26 23:02 ET · Sean Brennan, relayed by the Kit in Sean's words
+On the demo (T002): "* Avoid dotted lines in demos * Add km as units on x and y (see next bullet on why) * Reword 2nd title because the 6.1 without units threw off Sean's comprehension: "Going straight hits 3 obstacles: 6.1km distance inside, 3.9km outside. If in-obstacle distance weighting factor is 1.5x, then the total distance cost in 10km travel becomes 13.1km weighted" Add a 3rd line if needed."
+Why: see the quote. The km belong to the demo's example map only; the functions stay free of units (D007).
+Affects: W014, T002b; DemoScripts/script_demo_PlannerTools_findWayThrough.m, its explanation, and the image of its last panel.
+
+## D018 · 2026-12-26 between 23:12 and 23:16 ET · Sean Brennan, relayed by the Kit
+The line from start to finish is solid in the plots of polytopesNearLine and linePolytopeIntersections too, before this merge.  ← Q011 A
+Why: "Avoid dotted lines in demos" (D017). The demo does not show these plots, but the DEMO cases of the two test scripts do.
+Affects: W014; the two functions. No result changes.

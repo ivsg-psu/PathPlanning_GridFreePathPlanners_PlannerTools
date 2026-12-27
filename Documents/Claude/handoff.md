@@ -1,10 +1,10 @@
-# Handoff — 2026-12-26 02:08 ET
-Was doing: the last open items. All goals are reached: the release installs and runs (W011), and the third seam flaw has its test (W010). The release check passes on this branch.
-Files touched (uncommitted): none after the last commit on branch claude/2026-12-26-records (see git log)
-Running now: nothing
-Next step: none open. After Sean merges the branch, no new release is needed: no function changed since PlannerTools_2026_12_26.
+# Handoff — 2026-12-26 23:28 ET   (written before the merge, to be true once the release is out: L002)
+Was doing: nothing left. W014 is closed by the release PlannerTools_2026_12_27: the straight planner, fcn_PlannerTools_planStraightPath, came here from BoundedAStar
+Files touched (uncommitted): none
+Running now: nothing. Ready for shutdown
+Next step: check once that the release PlannerTools_2026_12_27 exists (`gh release list --limit 3`); if not, the merge or release did not happen
 Open questions: none
-Waiting on the user: the merge
-Gotchas found this session: none new
-Commit message ready: the merge message is in Claude's last message
+Waiting on the user: nothing
+Gotchas found this session: L002, close the records before the merge. Questions for Sean went to the Kit's session, which asked them once and passed the answers back
+Commit message ready: none needed
 Context not carried over: none

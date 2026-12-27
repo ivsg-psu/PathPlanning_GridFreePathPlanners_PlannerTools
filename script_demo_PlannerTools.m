@@ -13,9 +13,10 @@
 %
 % The purpose of the code is to give grid-free path planners the small
 % functions they share: which obstacles are near a line, how far a point is
-% from a line, where lines cross obstacles, which points can be reached, and
-% how many obstacles a path meets. A planner can use them without
-% installing a whole planner library. This repo needs no other library.
+% from a line, where lines cross obstacles, what it costs to go straight
+% through them, which points can be reached, and how many obstacles a path
+% meets. A planner can use them without installing a whole planner library.
+% This repo needs no other library.
 
 % REVISION HISTORY:
 %
@@ -28,6 +29,11 @@
 % - First release, made from the IVSG template v1.10: five functions moved
 %   % here from BoundedAStar. See README.md, "Release notes", release
 %   % PlannerTools_2026_12_26
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the straight planner, fcn_PlannerTools_planStraightPath, moved here
+%   % from BoundedAStar, and fixed countObstaclesInPath for a map without
+%   % obstacles. See README.md, "Release notes", release
+%   % PlannerTools_2026_12_27
 
 % TO-DO:
 %

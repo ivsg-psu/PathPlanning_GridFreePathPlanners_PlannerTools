@@ -16,9 +16,9 @@
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) No `LargeData/` folder yet.
 
 ## Purpose
-Helper functions that two or more grid-free path planners share, so that a planner can use them without installing all of BoundedAStar: `checkReachability`, `calculatePointToLineDistSquared`, `polytopesNearLine` (calls the one before it), `countObstaclesInPath` and `linePolytopeIntersections`, each named `fcn_PlannerTools_<name>`. (from README.md; D002)
+Helper functions that two or more grid-free path planners share, so that a planner can use them without installing all of BoundedAStar: `checkReachability`, `calculatePointToLineDistSquared`, `polytopesNearLine` (calls the one before it), `countObstaclesInPath`, `linePolytopeIntersections` and `planStraightPath` (also calls `polytopesNearLine`), each named `fcn_PlannerTools_<name>`. (from README.md; D002, D013)
 
-**State (2026-12-26): released as PlannerTools_2026_12_26.** The five functions were moved here from BoundedAStar, with three bugs fixed. BoundedAStar still uses its own copies.
+**State: all six functions are released,** five since PlannerTools_2026_12_26 and the sixth, `planStraightPath`, since PlannerTools_2026_12_27. All were moved here from BoundedAStar, with bugs fixed.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -27,44 +27,44 @@ Helper functions that two or more grid-free path planners share, so that a plann
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-- Demo: run `script_demo_PlannerTools` from the repo root. It sets the path and two environment flags, then opens the demo menu. (from script_demo_PlannerTools.m:112-113, :182-193)
+- Demo: run `script_demo_PlannerTools` from the repo root. It sets the path and two environment flags, then opens the demo menu. (from script_demo_PlannerTools.m, fcn_INTERNAL_setupWorkspace and "The demo menu")
 - One test: run the demo once, then `script_test_fcn_PlannerTools_<name>`. No library is needed.
-- Release check, which is also the full test suite: the section "Check if repo is ready for release", switched off by `if 1==0`. It downloads DebugTools first, which needs Sean's yes. Passed 2026-12-26 with DebugTools_2026_12_24: 199 of 199 test sections. (from script_demo_PlannerTools.m:126-133)
-- Under `matlab -batch` the menu is skipped, unless `MATLABFLAG_PLANNERTOOLS_DEMO_MENU_RESPONSES` holds the answers, such as `1|q`. (from script_demo_PlannerTools.m:182-184)
+- Release check, which is also the full test suite: the section "Check if repo is ready for release", switched off by `if 1==0`. It downloads DebugTools first, which needs Sean's yes. Passed 2026-12-26 with DebugTools_2026_12_24: 227 of 227 test sections. (from script_demo_PlannerTools.m, that section)
+- Under `matlab -batch` the menu is skipped, unless `MATLABFLAG_PLANNERTOOLS_DEMO_MENU_RESPONSES` holds the answers, such as `1|q`. (from script_demo_PlannerTools.m, "The demo menu")
 
 ## Layout (only what differs from the profile's standard)
-- `DemoScripts/`: one demo, run from the demo script's menu. (from script_demo_PlannerTools.m:172)
-- `Functions/`: the five planner functions, and the three functions behind the demos, copied from Templates: `demoPanels`, `demoMenu`, `demoIcon`. Each has its test beside it. (from the folder)
-- `Data/`: only its README. `Utilities/` (git-ignored) exists only where the release check has run: `dependencies.json` is `[]`, so the demo installs nothing. (from the folder; script_demo_PlannerTools.m:343)
+- `DemoScripts/`: one demo, run from the demo script's menu. (from script_demo_PlannerTools.m, `demoList`)
+- `Functions/`: the six planner functions, and the three functions behind the demos, copied from Templates: `demoPanels`, `demoMenu`, `demoIcon`. Each has its test beside it. (from the folder)
+- `Data/`: only its README. `Utilities/` (git-ignored) exists only where the release check has run: `dependencies.json` is `[]`, so the demo installs nothing. (from the folder; script_demo_PlannerTools.m, "Install dependencies")
 
 ## Single sources ("one list in one place")
-- Dependencies: `dependencies.json`. (from script_demo_PlannerTools.m:81-83)
-- Short name, MATLAB release, folders on the path: "Settings for this repo (EDIT HERE)". (from script_demo_PlannerTools.m:67-74)
-- Demos in the menu: `demoList`, marked EDIT HERE. (from script_demo_PlannerTools.m:172)
+- Dependencies: `dependencies.json`. (from script_demo_PlannerTools.m, "Settings for this repo (EDIT HERE)")
+- Short name, MATLAB release, folders on the path: "Settings for this repo (EDIT HERE)". (from script_demo_PlannerTools.m, that section)
+- Demos in the menu: `demoList`, marked EDIT HERE. (from script_demo_PlannerTools.m, "The demo menu")
 - What changed from BoundedAStar's functions: README.md, "Moving from BoundedAStar".   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
 - Units: any, as long as all inputs of a call agree. (D007; README.md, "Units")
-- Calls: the five planner functions take optional inputs by position, in BoundedAStar's order, and by name; both for one input is an error; `FigNum=-1` is fast mode. The three demo helpers take names only. (D004; README.md, "Calling Convention")
+- Calls: the six planner functions take optional inputs by position, in BoundedAStar's order, and by name; both for one input is an error; `FigNum=-1` is fast mode. The three demo helpers take names only. (D004; README.md, "Calling Convention")
 - No other library: input checks and plots use MATLAB's own functions, each input error with its own ID, and tests make their own maps. (D003)
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- BoundedAStar: where the five functions came from; its planners still call their own copies. Read only from here. (from README.md, "Moving from BoundedAStar"; CLAUDE.local.md)
+- BoundedAStar: where the six functions came from; it uses this repo's releases. Read only from here. (from README.md, "Moving from BoundedAStar"; CLAUDE.local.md)
 - Templates (`ivsg-psu/Errata_MATLAB_Templates`): this repo was copied from it, at template release v1.10. Newer template versions, and the rules for demos, come from there. (from script_demo_PlannerTools.m, header)
 - VGraph: makes the inputs `vgraph`, `D` and `di` that two of the functions take. Never called from here, so that VGraph may use PlannerTools later without a loop. (from README.md, "Dependencies"; the Kit's request W118)
 
 ## Glossary
-- Polytope: an obstacle, as a struct with the fields vertices, xv, yv, distances, mean, area and max_radius. (from fcn_PlannerTools_polytopesNearLine.m, INPUTS)
+- Polytope: an obstacle, as a struct with the fields vertices, xv, yv, distances, mean, area and max_radius. `planStraightPath` also needs cost: how much harder it is to cross than free space (0.2 is 20 percent). (from fcn_PlannerTools_polytopesNearLine.m and fcn_PlannerTools_planStraightPath.m, INPUTS)
 - Visibility graph (vgraph): an N x N matrix with 1 at (i,j) when point j can be seen from point i. (from fcn_PlannerTools_checkReachability.m, INPUTS)
 - Reachability graph (rgraph): the same shape, true when j can be reached from i in any number of steps. (from fcn_PlannerTools_checkReachability.m, OUTPUTS)
 - Point row: `[x y pointID obstacleID isEnd]`; the start point has obstacle ID -1. (from fcn_PlannerTools_countObstaclesInPath.m, INPUTS)
 
 ## Gotchas
-- **The IVSG BOOTSTRAP block names `Errata_MATLAB_Templates` on purpose:** it is copied verbatim. Leave the block alone. (from script_demo_PlannerTools.m:209-217)
-- **`countObstaclesInPath` counts in two ways:** with a tolerance, by where the path runs (around, through, on a seam); without one, by the obstacle numbers alone, as BoundedAStar did, where going along an edge counts as through. The rule has one home: `Documents/Documentation_PlannerTools_seamCount.md`. (D010, D011)
-- **Running the menu writes a file:** `Data/answersSoFar_PlannerTools_demo.mat`, git-ignored. (from script_demo_PlannerTools.m:187; fcn_PlannerTools_demoMenu.m:654)
-- **The release check changes a tracked file:** it installs DebugTools into `Utilities/` and copies the newest installer over `Installer/fcn_DebugTools_autoInstallRepos.m`. (from script_demo_PlannerTools.m:128; Installer/fcn_DebugTools_autoInstallRepos.m:919-920, :1625)
-- `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes `Utilities/`; it is switched off by `if 1==0`. (from script_demo_PlannerTools.m:101, :236)
+- **The IVSG BOOTSTRAP block names `Errata_MATLAB_Templates` on purpose:** it is copied verbatim. Leave the block alone. (from script_demo_PlannerTools.m, that block's first lines)
+- **`countObstaclesInPath` counts in two ways:** with a tolerance, by where the path runs (around, through, on a seam); without one, by the obstacle numbers alone, as BoundedAStar did, where going along an edge counts as through. `planStraightPath` follows the first way: only the inside counts. The rule has one home: `Documents/Documentation_PlannerTools_seamCount.md`. (D010, D011)
+- **Running the menu writes a file:** `Data/answersSoFar_PlannerTools_demo.mat`, git-ignored. (from script_demo_PlannerTools.m, "The demo menu"; fcn_PlannerTools_demoMenu.m:654)
+- **The release check changes a tracked file:** it installs DebugTools into `Utilities/` and copies the newest installer over `Installer/fcn_DebugTools_autoInstallRepos.m`. (from script_demo_PlannerTools.m, "Check if repo is ready for release"; Installer/fcn_DebugTools_autoInstallRepos.m:919-920, :1625)
+- `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes `Utilities/`; it is switched off by `if 1==0`. (from script_demo_PlannerTools.m, "START OF STANDARD INSTALLER CODE" and that function)
 - The menu's test script writes to the Windows temp folder, not the repo. (from script_test_fcn_PlannerTools_demoMenu.m:575)
 - **The release check runs every `%%` section of a test script by itself:** a section must make its own inputs, never use a variable from an earlier section. (from DebugTools' fcn_DebugTools_testRepoForRelease.m:591-592)

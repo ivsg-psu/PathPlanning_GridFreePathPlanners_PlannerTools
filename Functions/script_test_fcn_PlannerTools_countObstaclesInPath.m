@@ -21,6 +21,8 @@
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added the cases with a tolerance: around, through and on a seam
 % - Added case 20008: two seams with a turn between them stay two
+% - Added BUG case 90007: a map without obstacles
+% - Added case 20009: where the seams are
 
 % TO-DO:
 %
@@ -426,6 +428,40 @@ end
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+%% TEST case: with a tolerance, where the seams are
+figNum = 20009;
+titleString = sprintf('TEST case: with a tolerance, where the seams are');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row of seamRanges is [from to], as distances along the path
+handCases = {
+    % what it is                               obstacles                             path                       d     where
+    'along a side that two squares share',     [0 0 1 1; 0 1 1 1],                   [-1 1; 3 1],               0.2,  [1 2];
+    'the same, path cut into more points',     [0 0 1 1; 0 1 1 1],                   [-1 1; 0.5 1; 0.5 1; 3 1], 0.2,  [1 2];
+    'two squares on a long box, far apart',    [0 0 5 1; 1 1 1 1; 3 1 1 1],          [-1 1; 6 1],               0.2,  [2 3; 4 5];
+    'a seam of no length, at touching corners',[0 0 1 1; 1 1 1 1],                   [-1 1; 3 1],               0.2,  [2 2];
+    'a seam that ends inside a square',        [0 0 1 1; 0 1 1 1; 1 0.5 1 1],        [-1 1; 3 1],               0.2,  [1 2];
+    'the second leg is on the seam',           [0 0 1 1; 0 1 1 1],                   [-1 4; -1 1; 3 1],         0.2,  [4 5];
+    'no seam',                                 [0 0 1 1],                            [-1 1; 3 1],               0.2,  zeros(0,2);
+    'one point only',                          [0 0 1 1],                            [-1 1],                    0.2,  zeros(0,2)};
+for ith_case = 1:size(handCases,1)
+    [caseName, boxes, pathXY, tolerance, expected] = handCases{ith_case,:};
+    [~, ~, numOnSeam, seamRanges] = fcn_PlannerTools_countObstaclesInPath(fcn_INTERNAL_makePath(pathXY), ...
+        Polytopes=fcn_INTERNAL_makeBoxes(boxes, @(xy) xy), Tolerance=tolerance);
+    assert(isequal(size(seamRanges),size(expected)), '%s: got %s', caseName, mat2str(seamRanges,4));
+    assert(all(abs(seamRanges-expected)<1e-7,'all'), '%s: got %s', caseName, mat2str(seamRanges,4));
+    assert(isequal(numOnSeam,size(expected,1)), caseName);
+end
+
+% Without a tolerance, the seams are not looked at
+[~, ~, ~, seamRanges] = fcn_PlannerTools_countObstaclesInPath(fcn_INTERNAL_makePath([-1 1; 3 1]));
+assert(isequal(seamRanges,[]));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -538,8 +574,23 @@ fprintf(1,'Average time per call (ms): normal %.3f, checks off by environment va
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
 
-%% BUG
-% (none yet)
+%% BUG case: with a tolerance, a map without obstacles was an error (B007)
+figNum = 90007;
+titleString = sprintf('BUG case: with a tolerance, a map without obstacles was an error (B007)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+path = fcn_INTERNAL_makePath([0 0; 5 0; 5 5]);
+noObstacles = struct([]);
+counts = nan(3,3);
+[counts(1,1), counts(1,2), counts(1,3)] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=noObstacles, Tolerance=0.1);
+[counts(2,1), counts(2,2), counts(2,3)] = fcn_PlannerTools_countObstaclesInPath(path, [], noObstacles, 0.1);
+[counts(3,1), counts(3,2), counts(3,3)] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=noObstacles, Tolerance=0.1, FigNum=-1);
+assert(isequal(counts,zeros(3,3)));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% Fail conditions
 if 1==0

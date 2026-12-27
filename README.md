@@ -13,7 +13,7 @@ Search for this, and you will find!
   </h2>
 
   <p align="center">
-    Small functions that grid-free path planners share: which obstacles are near a line, where a line crosses them, and which points can be reached.
+    Small functions that grid-free path planners share: which obstacles are near a line, where a line crosses them, what it costs to go straight through them, and which points can be reached.
     <br />
     <br />
     <a href="https://github.com/ivsg-psu/PathPlanning_GridFreePathPlanners_PlannerTools/tree/main/Documents">View Documents</a>
@@ -64,7 +64,7 @@ IVSG template: README v1.1 (2026-12-12)
 
 A grid-free path planner finds a way between obstacles by going from corner to corner of the obstacles, without laying a grid over the map. Several of the lab's planners need the same small steps. This repo holds those steps, so that a planner can use them without installing another whole planner.
 
-The five functions came from the BoundedAStar repo. Obstacles are polytopes: closed shapes with straight sides, each given by its corners.
+The six functions came from the BoundedAStar repo. Obstacles are polytopes: closed shapes with straight sides, each given by its corners.
 
 ![The demo's last panel: six obstacles, lines of sight between their corners, and a way from start to finish in three steps](Images/DemoExplanation_findWayThrough_lastPanel.png)
 
@@ -91,7 +91,7 @@ To get a local copy up and running follow these simple steps.
 
 4. Confirm it works! If the code works, script_demo_PlannerTools starts without errors, then opens a menu of demos in its own window. Click the demo (or type its number) to watch it: it plays as panels, with buttons along the bottom to step back and forward, pause, change speed, and close.
 
-**To use it from another repo**, list it in that repo's dependencies.json (this works once PlannerTools has a release):
+**To use it from another repo**, list it in that repo's dependencies.json:
 
 ```json
 {"Name": "PlannerTools",
@@ -172,10 +172,35 @@ Counts the obstacles a path goes around and those it goes through. With a tolera
 ![Three paths. Along the edge of one obstacle: around 1. Along the edge that two obstacles share: on a seam 1. Across the inside of an obstacle: through 1](Images/seamCount_classes.png)
 
 ```matlab
-[numAround, numThrough, numOnSeam] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=polytopes, Tolerance=0.01, FigNum=1);
+[numAround, numThrough, numOnSeam, seamRanges] = fcn_PlannerTools_countObstaclesInPath(path, Polytopes=polytopes, Tolerance=0.01, FigNum=1);
 ```
 
+seamRanges says where each seam is: one row of `[from to]` per seam, as distances along the path.
+
 Without a tolerance, it compares only the obstacle numbers of the path's points, as BoundedAStar's function did. Then going along an edge, from corner to corner, counts as through. The rule, its limit, and examples: Documents/Documentation_PlannerTools_seamCount.md.
+
+#### fcn_PlannerTools_planStraightPath
+
+Plans the simplest path: straight from the start to the finish, through every obstacle in the way. It gives what the path costs, how much of it is inside and outside obstacles, and how many it goes through. Each obstacle has its own cost: 0.2 is 20 percent harder to cross than free space.
+
+```matlab
+[cost, distanceInPolytopes, distanceOutsidePolytopes, numPolytopesTraversed, numOnSeam, segments] = ...
+    fcn_PlannerTools_planStraightPath(start, finish, allPoints, polytopes, Tolerance=0.01, FigNum=1);
+```
+
+Only the inside of an obstacle counts. Touching a corner, going along a side, and going along a side that two obstacles share are all outside. This is the same rule that countObstaclesInPath uses for "through" with a tolerance.
+
+Its last two outputs say more about the path:
+
+* **numOnSeam** counts the seams: stretches with no room on either side, such as along a side that two obstacles share. It needs a tolerance. A seam adds nothing to the cost.
+* **segments** is the path cut wherever it goes into or out of an obstacle, or onto or off a seam. Each row is `[from to numPolytopes isOnSeam]`. A numPolytopes of 0 is free space, 1 is inside one obstacle, and 2 or more is where obstacles overlap. For example, a path of length 5 through two boxes that overlap from 1 to 3 gives:
+
+| from | to | numPolytopes | isOnSeam |
+|---|---|---|---|
+| 0 | 1 | 1 | 0 |
+| 1 | 3 | 2 | 0 |
+| 3 | 4 | 1 | 0 |
+| 4 | 5 | 0 | 0 |
 
 #### Helpers for the demo
 
@@ -209,7 +234,7 @@ for any function to view function details.
 
 ### Calling Convention: By Position Or By Name
 
-Required inputs are given in order. In the five planner functions, optional inputs can be given in two ways. These two calls do the same:
+Required inputs are given in order. In the six planner functions, optional inputs can be given in two ways. These two calls do the same:
 
 ```matlab
 closePolytopes = fcn_PlannerTools_polytopesNearLine(start, finish, polytopes, FigNum=1); % by name
@@ -246,14 +271,22 @@ Any units may be used, as long as all inputs of a call use the same ones. The ou
 | fcn_BoundedAStar_polytopesNearLine | fcn_PlannerTools_polytopesNearLine |
 | fcn_BoundedAStar_countObstaclesInPath | fcn_PlannerTools_countObstaclesInPath |
 | fcn_Visibility_linePolytopeIntersections | fcn_PlannerTools_linePolytopeIntersections |
+| fcn_BoundedAStar_straightPlanner | fcn_PlannerTools_planStraightPath |
 
 Inputs and outputs keep their order, so only the name in a call needs to change. The answers are the same, except where a bug was fixed:
 
 * **linePolytopeIntersections**, only in a call with several lines: a line that comes after a line with more crossings had extra, wrong points at the end of its list. It now has the right ones. A call with one line gives the same as before.
 * **checkReachability, numSteps**, in nearly every call: it is now the fewest steps from the start to a finish, or Inf if there is no way. It was always the number of points in the graph.
 * **checkReachability, flagsIsReachable and rgraphTotal**, only in some large graphs: points that can be reached are no longer given as not reachable.
+* **planStraightPath, the two distances**, only where obstacles overlap: a part of the path inside several obstacles now counts once. It counted once per obstacle, so the distance outside came out too short, even below 0. The cost is the same as before.
+* **planStraightPath, cost**, only with an obstacle whose cost is Inf: when the path passes near it but not through it, the cost was NaN. It is now the right number.
+* **planStraightPath**, only for obstacles a few billionths of a unit across: they were missed. The answers no longer depend on the units.
+* **planStraightPath, input checks**: polytopes without a cost, or with a cost of NaN or [], are now an error.
 
-One function can do more than before: **countObstaclesInPath** takes the obstacles and a tolerance, and has a third output, numOnSeam. Calls without a tolerance give the same counts as before, so older counts still match.
+Two functions can do more than before:
+
+* **countObstaclesInPath** takes the obstacles and a tolerance, and has two more outputs, numOnSeam and seamRanges. Calls without a tolerance give the same counts as before, so older counts still match.
+* **planStraightPath** takes a tolerance, and has two more outputs, numOnSeam and segments. The outputs before them do not depend on the tolerance.
 
 <a href="#pathplanning_gridfreepathplanners_plannertools">Back to top</a>
 
@@ -270,6 +303,24 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Release notes
 
 Releases are listed newest first. Each release's full notes are cut from the demo script's revision history at release time.
+
+### PlannerTools_2026_12_27
+
+A sixth function: the straight planner, which goes straight through every obstacle in the way.
+
+* **fcn_PlannerTools_planStraightPath** gives the cost of the straight path, its length inside and outside obstacles, and how many obstacles it goes through. It came from BoundedAStar, where it is fcn_BoundedAStar_straightPlanner. New here: with a tolerance, it counts the seams that the path runs on; and it gives the path cut into segments, with how many obstacles each segment is inside of, so a caller can see where obstacles overlap.
+* **fcn_PlannerTools_countObstaclesInPath** has a fourth output, seamRanges: where on the path each seam begins and ends.
+* **The demo** uses planStraightPath: panel 5 says how much of the straight line is inside obstacles, and what going straight would cost. The demo's lengths are now in km, and its lines are solid.
+* **The plots** of polytopesNearLine and linePolytopeIntersections show the line from start to finish as a solid line. Their results are the same.
+
+Fixed:
+
+* planStraightPath, compared with BoundedAStar's version: a negative distance outside where obstacles overlap, a cost of NaN near an obstacle whose cost is Inf, and obstacles missed in very small maps (see <a href="#moving-from-boundedastar">Moving from BoundedAStar</a>).
+* countObstaclesInPath, with a tolerance, stopped with an error for a map without obstacles, struct([]). All its counts are now 0.
+
+What may break: nothing in calls that worked with PlannerTools_2026_12_26.
+
+File versions: IVSG template release v1.10.
 
 ### PlannerTools_2026_12_26
 
