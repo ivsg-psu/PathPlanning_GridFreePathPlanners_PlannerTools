@@ -105,3 +105,8 @@ Affects: W014; no change.
 On the demo (T002): "* Avoid dotted lines in demos * Add km as units on x and y (see next bullet on why) * Reword 2nd title because the 6.1 without units threw off Sean's comprehension: "Going straight hits 3 obstacles: 6.1km distance inside, 3.9km outside. If in-obstacle distance weighting factor is 1.5x, then the total distance cost in 10km travel becomes 13.1km weighted" Add a 3rd line if needed."
 Why: see the quote. The km belong to the demo's example map only; the functions stay free of units (D007).
 Affects: W014, T002b; DemoScripts/script_demo_PlannerTools_findWayThrough.m, its explanation, and the image of its last panel.
+
+## D018 · 2026-12-26 between 23:12 and 23:16 ET · Sean Brennan, relayed by the Kit
+The line from start to finish is solid in the plots of polytopesNearLine and linePolytopeIntersections too, before this merge.  ← Q011 A
+Why: "Avoid dotted lines in demos" (D017). The demo does not show these plots, but the DEMO cases of the two test scripts do.
+Affects: W014; the two functions. No result changes.

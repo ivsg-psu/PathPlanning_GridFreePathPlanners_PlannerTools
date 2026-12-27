@@ -87,6 +87,8 @@ function closePolytopes = fcn_PlannerTools_polytopesNearLine(start, finish, poly
 % - The optional input can be given by position, as before, or by name
 % - Input checks and plotting use MATLAB's own functions, in place of
 %   % DebugTools and MapGen
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The plot shows the line from start to finish as a solid line
 
 % TO-DO:
 %
@@ -224,7 +226,7 @@ if flag_do_plots
     fcn_INTERNAL_plotPolytopes(axesHandle, closePolytopes, [0 0.6 0], 'Close polytopes');
 
     % The line from start to finish
-    plot(axesHandle,[startXY(1) finishXY(1)],[startXY(2) finishXY(2)],'kx--','LineWidth',2,'DisplayName','Start to finish');
+    plot(axesHandle,[startXY(1) finishXY(1)],[startXY(2) finishXY(2)],'kx-','LineWidth',2,'DisplayName','Start to finish');
 
     xlabel(axesHandle,'X');
     ylabel(axesHandle,'Y');

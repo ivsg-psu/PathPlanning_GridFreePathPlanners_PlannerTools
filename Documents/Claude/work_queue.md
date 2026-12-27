@@ -1,5 +1,5 @@
 # Work queue: PlannerTools   (updated 2026-12-26)
-Next IDs: Q011 · S001 · W015 · D018 · T003 · B008 · L002 · R001
+Next IDs: Q012 · S001 · W015 · D019 · T003 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,11 +16,11 @@ Next IDs: Q011 · S001 · W015 · D018 · T003 · B008 · L002 · R001
 - **The release check**: a section of the main demo script that installs DebugTools and runs its checks on the whole repo.
 
 ## Priorities
-*As of: 2026-12-26 23:09*
+*As of: 2026-12-26 23:17*
 *One card per topic, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name or Claude. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The straight planner is in a PlannerTools release
-*The function, its test, four bug fixes, and the two outputs Sean asked for (seams, and overlaps per segment) are on the branch claude/2026-12-26-straight-path. What is left is a look at one demo panel, the merge and the release.*
+*The function, its test, four bug fixes, and the two outputs Sean asked for (seams, and overlaps per segment) are on the branch claude/2026-12-26-straight-path. Sean has passed the demo. What is left is the merge and the release.*
 - **Status:** Waiting
 - **Goal:** request from BoundedAStar (REQ_BoundedAStar_W032)
 - **What:** merge the branch, then publish the release PlannerTools_2026_12_27.
@@ -28,14 +28,13 @@ Next IDs: Q011 · S001 · W015 · D018 · T003 · B008 · L002 · R001
 - **How:** the merge message and the release notes are in the request that Claude posted.
 - **Then:** Claude checks the release and adds the Done line to the receipt for the request.
 - **Next by:** Sean
-- **Next:** look at the changed demo (T002b), then merge.
-- **Sean's part:** Light: one look, one merge, one release.
+- **Next:** merge the branch.
+- **Sean's part:** Light: one merge, one release.
 - **Duration:** Claude 5 min, Sean 10 min
 - **Can start:** now
 - **Waits on:** Sean's merge and release
-- **As of:** 2026-12-26 23:09
+- **As of:** 2026-12-26 23:17
 - **W-items:**
-  - T002b (Sean, light): the demo reads well after Sean's three changes (D017)
   - W014 (Sean, light): the straight planner is released here as fcn_PlannerTools_planStraightPath; next: Sean merges and releases
 
 ## Waiting on the user
@@ -46,13 +45,7 @@ Next IDs: Q011 · S001 · W015 · D018 · T003 · B008 · L002 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T002b Does the demo read well after Sean's three changes?** All lines are solid, lengths are in km, and panel 5 has Sean's wording on its second and third lines (D017).
-  1. In MATLAB, with this repo's folder as the current folder and the branch claude/2026-12-26-straight-path checked out, run: `addpath(fullfile(pwd,'Functions'),fullfile(pwd,'DemoScripts')); demoStartPanel = 5; script_demo_PlannerTools_findWayThrough`
-  2. Judge panel 5: is the text now easy to understand?
-  3. Go back with the left arrow key to panels 4, 3 and 2, and judge: are the solid lines easy to tell apart? Are the labels in panel 4 easy to read?
-  4. Press q to close.
-
-  Why Sean: reading and telling lines apart is for a person. Code checked the numbers, the line styles and the axis labels.
+- (none)
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -76,6 +69,7 @@ Next IDs: Q011 · S001 · W015 · D018 · T003 · B008 · L002 · R001
 - **How the move was checked (W001):** each function against BoundedAStar's original (main, dea1b3f), in fast mode, by position and by name: 2,072 cases, most of them random, and the saved 526-point graph. All the same before the bug fixes. The maps that MapGen makes for BoundedAStar's own tests were not used, as MapGen is not in this repo's approved folders.
 
 ## Finished (newest first)
+- 2026-12-26 T002b passed: "It reads well" (Sean, 23:17, relayed by the Kit), on the demo after the three changes asked for in T002 (D017; 0f380db).
 - 2026-12-26 W011 The published release installs from README.md's entry in an empty repo, and its five functions run: 5 of 5 (D012).
 - 2026-12-26 W010 The third seam flaw has its own test (countObstaclesInPath, case 20008). Speed: 48 ms with a tolerance for 100 obstacles and a path of 20 points, on PROTOWERPLUS; 0.003 ms without.
 - 2026-12-26 W013 Sean's rule on self-contained goals and cards (L001) sent to the Kit as REQ_PlannerTools_W013. Closed on sending: nothing here waits for an answer.

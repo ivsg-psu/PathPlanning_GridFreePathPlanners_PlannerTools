@@ -109,6 +109,8 @@ function crossings = fcn_PlannerTools_linePolytopeIntersections(xiP, yiP, xiQ, y
 %   % error), and shows the crossings of every line, not only the last
 % - Fixed bug B001: a line with fewer crossings than a line before it was
 %   % given extra, wrong points, worked out from the earlier line's fractions
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The plot shows the line from start to finish as a solid line
 
 % TO-DO:
 %
@@ -281,7 +283,7 @@ if flag_do_plots
 
     % The line from start to finish
     if ~isempty(startFinish)
-        plot(axesHandle,startFinish(1:2,1),startFinish(1:2,2),'k--','LineWidth',2,'DisplayName','Start to finish');
+        plot(axesHandle,startFinish(1:2,1),startFinish(1:2,2),'k-','LineWidth',2,'DisplayName','Start to finish');
     end
 
     % Every crossing
