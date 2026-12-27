@@ -1,5 +1,5 @@
 # Work queue: PlannerTools   (updated 2026-12-26)
-Next IDs: Q012 · S001 · W015 · D019 · T003 · B008 · L002 · R001
+Next IDs: Q012 · S001 · W015 · D019 · T003 · B008 · L003 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,26 +16,10 @@ Next IDs: Q012 · S001 · W015 · D019 · T003 · B008 · L002 · R001
 - **The release check**: a section of the main demo script that installs DebugTools and runs its checks on the whole repo.
 
 ## Priorities
-*As of: 2026-12-26 23:17*
+*As of: 2026-12-26 23:28*
 *One card per topic, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name or Claude. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The straight planner is in a PlannerTools release
-*The function, its test, four bug fixes, and the two outputs Sean asked for (seams, and overlaps per segment) are on the branch claude/2026-12-26-straight-path. Sean has passed the demo. What is left is the merge and the release.*
-- **Status:** Waiting
-- **Goal:** request from BoundedAStar (REQ_BoundedAStar_W032)
-- **What:** merge the branch, then publish the release PlannerTools_2026_12_27.
-- **Why:** planners can then use the straight planner without installing BoundedAStar.
-- **How:** the merge message and the release notes are in the request that Claude posted.
-- **Then:** Claude checks the release and adds the Done line to the receipt for the request.
-- **Next by:** Sean
-- **Next:** merge the branch.
-- **Sean's part:** Light: one merge, one release.
-- **Duration:** Claude 5 min, Sean 10 min
-- **Can start:** now
-- **Waits on:** Sean's merge and release
-- **As of:** 2026-12-26 23:17
-- **W-items:**
-  - W014 (Sean, light): the straight planner is released here as fcn_PlannerTools_planStraightPath; next: Sean merges and releases
+(No open cards: all goals are reached, and no work is open in this repo.)
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -54,6 +38,7 @@ Next IDs: Q012 · S001 · W015 · D019 · T003 · B008 · L002 · R001
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - **L001** (Sean, 2026-12-26 01:41) "do not put other repo's work onto work items in this repo. That type of work listing very quickly creates circular logic problems that are very frustrating for Sean to break, where repo A won't close because of repo B, which won't close because of repo C, which won't close because of repo A, etc. Goal G1 should not require another repo's test to verify it's own completion. Goal items need to be self-contained to the repo that they belong to." → proposed layer: global, and skills session-handoff and change-requests. Shared with the Kit (REQ_PlannerTools_W013).
+- **L002** (Sean, 2026-12-26 23:27, relayed by the Kit) "Sean would prefer an open card that is only open because of a merge request to close before the merge itself. That way, the merge and release show clean to-do items. The same is true of bounded A** request for a planner. not being closed until after the release. The idea is that the merge and release serve two purposes. One, it gives an external reader an accurate view of any issues that remain once the code is released. And two, it is an intrinsic stopping point for the agent itself, creating a natural point for shutdown, immediately after release." → proposed layer: skills merge-and-release, session-handoff and change-requests. The Kit has it: it passed the words on.
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
@@ -69,6 +54,7 @@ Next IDs: Q012 · S001 · W015 · D019 · T003 · B008 · L002 · R001
 - **How the move was checked (W001):** each function against BoundedAStar's original (main, dea1b3f), in fast mode, by position and by name: 2,072 cases, most of them random, and the saved 526-point graph. All the same before the bug fixes. The maps that MapGen makes for BoundedAStar's own tests were not used, as MapGen is not in this repo's approved folders.
 
 ## Finished (newest first)
+- 2026-12-26 W014 Closed by the release PlannerTools_2026_12_27: the straight planner is in it as fcn_PlannerTools_planStraightPath, with seams (D014) and overlaps per segment (D015), and with B004 to B007 fixed. Asked for in REQ_BoundedAStar_W032. Written before the merge, as L002 asks.
 - 2026-12-26 T002b passed: "It reads well" (Sean, 23:17, relayed by the Kit), on the demo after the three changes asked for in T002 (D017; 0f380db).
 - 2026-12-26 W011 The published release installs from README.md's entry in an empty repo, and its five functions run: 5 of 5 (D012).
 - 2026-12-26 W010 The third seam flaw has its own test (countObstaclesInPath, case 20008). Speed: 48 ms with a tolerance for 100 obstacles and a path of 20 points, on PROTOWERPLUS; 0.003 ms without.
